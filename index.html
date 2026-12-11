@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Authors and Machines｜互動導讀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#F6F1E7; --bg2:#EFE7D8; --card:#ECE4D4; --card2:#E4D9C4;
+  --ink:#1B2433; --soft:#4A5568; --muted:#7A8190;
+  --orange:#EE7A2B; --brown:#A8552A; --blue:#2B5A96; --blue-bg:#DDE6F2;
+  --alert:#F4DCCD; --green:#3F7A4A; --line:#D8CDB8;
+  --serif:'Noto Serif TC', 'Songti TC', Georgia, serif;
+  --sans:'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#1B2433;color:var(--ink);font-family:var(--sans)}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none !important}
+
+/* ===== Projector ===== */
+#host{position:fixed;inset:0;overflow:hidden;background:#1B2433}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;
+  background:var(--bg);overflow:hidden;border-radius:2px}
+#stage::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-120px;height:260px;border-radius:50%;
+  background:radial-gradient(ellipse at center, rgba(230,205,170,.55), rgba(230,205,170,0) 70%);pointer-events:none}
+.slide{position:absolute;inset:0;padding:72px 96px 64px;display:flex;flex-direction:column}
+.topline{display:flex;align-items:center;gap:0;margin-bottom:36px;margin-right:200px}
+.topline i{display:block;width:120px;height:6px;background:var(--brown);border-radius:3px}
+.topline b{display:block;flex:1;height:3px;background:var(--ink);border-radius:2px}
+.eyebrow{font-size:22px;font-weight:700;letter-spacing:3px;color:var(--brown);margin:0 0 12px}
+h1,h2{font-family:var(--serif);margin:0;color:var(--ink)}
+h2{font-size:54px;font-weight:900;line-height:1.25;margin-bottom:32px}
+h2 em{font-style:normal;color:var(--orange)}
+.lead{font-size:28px;line-height:1.6;color:var(--soft);margin:0}
+.row{display:flex;gap:28px}
+.card{background:var(--card);border-radius:18px;padding:32px 34px;box-shadow:0 2px 0 rgba(0,0,0,.04)}
+.card h3{font-family:var(--serif);font-size:34px;margin:0 0 12px}
+.card p{font-size:24px;line-height:1.6;color:var(--soft);margin:0}
+.tag{font-size:20px;font-weight:700;color:var(--brown);margin:0 0 8px;letter-spacing:1px}
+.tag.blue{color:var(--blue)}
+.mini-qr{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:8px 14px 8px 8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.mini-qr .q{width:76px;height:76px}
+.mini-qr .q svg{width:100%;height:100%;display:block}
+.mini-qr p{margin:0;font-size:16px;color:var(--soft);line-height:1.35}
+.mini-qr b{font-size:22px;color:var(--ink);letter-spacing:2px}
+.pn{position:absolute;right:32px;bottom:20px;font-size:18px;color:var(--muted)}
+.live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C0392B;margin-right:6px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* cover */
+.cover{display:flex;gap:60px;align-items:center;height:100%}
+.cover .l{flex:1}
+.cover h1{font-size:96px;font-weight:900;line-height:1.05;margin:16px 0 20px}
+.cover .sub{font-size:44px;font-family:var(--serif);font-weight:700;margin:0 0 36px}
+.cover .by{font-size:24px;color:var(--soft);margin:0;line-height:1.7}
+.join-box{width:430px;background:#fff;border-radius:24px;padding:28px;text-align:center;box-shadow:0 10px 40px rgba(27,36,51,.12)}
+.join-box .q{width:300px;height:300px;margin:0 auto 14px}
+.join-box .q svg{width:100%;height:100%;display:block}
+.join-box p{margin:6px 0;font-size:22px;color:var(--soft)}
+.join-box .code{font-size:40px;font-weight:700;letter-spacing:6px;color:var(--ink)}
+.join-box .cnt{font-size:26px;font-weight:700;color:var(--blue)}
+.url-hint{font-size:16px;color:var(--muted);word-break:break-all}
+.warn{background:#FDECEA;color:#9B2C2C;border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px}
+
+/* poll */
+.poll{display:flex;gap:48px;flex:1;min-height:0}
+.poll .left{width:520px;display:flex;flex-direction:column;gap:20px}
+.poll .right{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.q-big{font-family:var(--serif);font-size:40px;font-weight:900;line-height:1.35;margin:0}
+.bar{position:relative;background:var(--card);border-radius:14px;height:78px;overflow:hidden;display:flex;align-items:center}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:#D7C7AA;border-radius:14px;transition:width .6s ease}
+.bar .lab{position:relative;flex:1;padding:0 24px;font-size:28px;font-weight:700}
+.bar .num{position:relative;padding:0 24px;font-size:28px;font-weight:700;color:var(--soft);white-space:nowrap}
+.bar.correct .fill{background:#9DB8DD}
+.bar.correct{outline:4px solid var(--blue)}
+.bar.correct .lab::after{content:"  ✔ 正解";color:var(--blue);font-size:22px}
+.reveal{background:var(--ink);color:#F6F1E7;border-radius:18px;padding:24px 28px;font-size:24px;line-height:1.6}
+.reveal b{color:#F4A56A}
+.votes-n{font-size:22px;color:var(--muted)}
+.illus{background:var(--bg2);border-radius:18px;display:flex;align-items:center;justify-content:center;padding:18px}
+.illus svg{width:100%;height:auto;max-height:280px}
+
+/* quadrant */
+.quad-wrap{display:flex;gap:36px;flex:1;min-height:0}
+.quad{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
+.qd{background:var(--card);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.qd.good{background:var(--blue-bg);outline:3px solid var(--blue)}
+.qd h4{margin:0;font-size:22px;color:var(--brown)}
+.qd.good h4{color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-size:20px;font-weight:700;background:#fff;color:var(--ink);transition:transform .3s}
+.chip .k{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:18px}
+.chip.ok{outline:3px solid var(--blue)}
+.legend{width:430px;display:flex;flex-direction:column;gap:12px}
+.legend .it{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px 16px}
+.legend .it .k{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:20px}
+.legend .it p{margin:0;font-size:21px;line-height:1.45}
+.legend .it small{display:block;color:var(--blue);font-weight:700;font-size:18px;margin-top:4px}
+
+/* text wall */
+.wall{flex:1;columns:3;column-gap:18px;overflow:hidden}
+.wcard{break-inside:avoid;background:#fff;border-radius:14px;padding:16px 18px;margin:0 0 16px;font-size:22px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;animation:pop .4s ease}
+.wcard::before{content:"🐑 ";}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.empty{color:var(--muted);font-size:24px}
+
+/* 2x2 grids */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+.g2 .card{display:flex;gap:26px;align-items:center;padding:24px 28px}
+.g2 .card svg{flex:none;width:150px;height:150px}
+.g2 .card.yes{background:var(--blue-bg);outline:3px solid var(--blue)}
+.g2 .card h3{font-size:30px;margin:0 0 6px}
+.g2 .card p{font-size:21px}
+.sheep{display:grid;grid-template-columns:180px 1fr 1fr;gap:14px;flex:1}
+.sheep .hd{background:var(--ink);color:#F6F1E7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;padding:10px}
+.sheep .rh{background:var(--card2);border-radius:12px;display:flex;flex-direction:column;justify-content:center;padding:16px}
+.sheep .rh b{font-family:var(--serif);font-size:30px}
+.sheep .rh span{font-size:19px;color:var(--soft)}
+.sheep .c{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.sheep .c.y{background:var(--blue-bg)}
+.sheep .c.n{background:var(--alert)}
+.sheep .c p{margin:0;font-size:21px;line-height:1.5;color:var(--soft)}
+.sheep .c .r{font-size:26px;font-weight:700;color:var(--blue)}
+.sheep .c.n .r{color:var(--brown)}
+.flow{display:flex;align-items:stretch;gap:0;flex:1}
+.flow .st{flex:1;display:flex;flex-direction:column;gap:12px}
+.flow .qq{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;font-size:24px;font-weight:700;line-height:1.45}
+.flow .qq small{display:block;color:var(--brown);font-size:18px;margin-bottom:6px}
+.flow .yes{color:var(--blue);font-weight:700;font-size:20px;padding-left:6px}
+.flow .out{background:var(--card);border-radius:16px;padding:16px 20px;font-size:22px;font-weight:700;line-height:1.45}
+.flow .out span{display:block;font-size:18px;font-weight:400;color:var(--soft);margin-top:4px}
+.flow .ar{width:64px;display:flex;flex-direction:column;align-items:center;padding-top:44px;font-size:20px;font-weight:700;color:var(--brown)}
+.flow .ar i{font-style:normal;font-size:40px;color:var(--ink);line-height:1}
+.flow .end{flex:1;background:var(--alert);border:3px solid var(--brown);border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.flow .end b{font-family:var(--serif);font-size:40px;color:var(--brown)}
+.flow .end p{margin:0;font-size:20px;color:var(--soft)}
+table.law{width:100%;border-collapse:collapse;font-size:22px}
+table.law th{background:var(--ink);color:#F6F1E7;text-align:left;padding:14px 16px;font-size:22px}
+table.law td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+table.law tr:nth-child(odd) td{background:rgba(236,228,212,.6)}
+.cmp{display:flex;gap:40px;flex:1}
+.cmp .col{flex:1;display:flex;flex-direction:column;gap:14px}
+.cmp h4{margin:0 0 4px;font-size:26px}
+.cmp .bar{height:62px}
+.cmp .bar .lab,.cmp .bar .num{font-size:23px}
+.disc{font-size:30px;line-height:1.7;margin:0;padding-left:44px}
+.disc li{margin-bottom:22px}
+
+/* reactions */
+#rx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.fly{position:absolute;bottom:-60px;font-size:54px;animation:fly 3.2s ease-out forwards}
+@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translateY(-760px) scale(1.15);opacity:0}}
+
+/* QR overlay */
+#qrOverlay{position:absolute;inset:0;background:rgba(27,36,51,.88);display:flex;align-items:center;justify-content:center;z-index:5}
+#qrOverlay .join-box{transform:scale(1.25)}
+
+/* host toolbar */
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
+  background:rgba(20,26,38,.92);color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;z-index:10;transition:opacity .4s}
+#bar.idle{opacity:0}
+#bar button{background:#2D3A52;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-size:14px}
+#bar button:hover{background:#3C4C6B}
+#bar .s{padding:0 8px;color:#C9D3E0;white-space:nowrap}
+#help{position:fixed;right:16px;top:16px;background:rgba(20,26,38,.95);color:#E8EDF4;border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.8;z-index:11}
+
+/* ===== Phone ===== */
+#phone{min-height:100%;background:var(--bg);display:flex;flex-direction:column}
+.ph-top{position:sticky;top:0;background:var(--ink);color:#F6F1E7;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2;font-size:14px}
+.ph-top b{font-family:var(--serif);font-size:16px}
+.ph-top .st{display:flex;align-items:center;gap:6px}
+.ph-top .st i{width:8px;height:8px;border-radius:50%;background:#E8A33C;display:inline-block}
+.ph-top .st.ok i{background:#4CAF50}
+.ph-main{flex:1;padding:20px 18px 120px}
+.ph-main h2{font-size:24px;margin:6px 0 16px;line-height:1.4}
+.ph-sub{font-size:14px;color:var(--brown);font-weight:700;letter-spacing:1px;margin:0}
+.ph-p{font-size:16px;line-height:1.6;color:var(--soft)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;font-size:18px;font-weight:700;margin:0 0 12px;color:var(--ink)}
+.opt.sel{border-color:var(--blue);background:var(--blue-bg)}
+.opt.right{border-color:var(--blue)}
+.opt.right::after{content:" ✔";color:var(--blue)}
+.ok-msg{font-size:15px;color:var(--green);font-weight:700;margin:4px 0 12px}
+.ph-reveal{background:var(--ink);color:#F6F1E7;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:8px}
+.qitem{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;border:2px solid var(--line)}
+.qitem p{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.5}
+.qitem .k{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-size:14px;margin-right:6px}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qbtns button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:var(--ink)}
+.qbtns button.sel{border-color:var(--blue);background:var(--blue-bg)}
+.qbtns button.right{outline:3px solid var(--blue)}
+textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--line);padding:14px;font-size:17px;font-family:inherit;resize:vertical;background:#fff}
+.send{width:100%;margin-top:10px;background:var(--orange);color:#fff;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700}
+.send:disabled{opacity:.5}
+.cnt-s{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+.ph-rx{position:fixed;left:0;right:0;bottom:0;background:rgba(246,241,231,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
+.ph-rx button{background:#fff;border:2px solid var(--line);border-radius:50%;width:58px;height:58px;font-size:28px}
+.ph-rx button:active{transform:scale(.9)}
+.join-form input{width:100%;font-size:28px;letter-spacing:6px;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);text-transform:lowercase}
+</style>
+</head>
+<body>
+
+<!-- ============ PROJECTOR ============ -->
+<div id="host" class="hidden">
+  <div id="stage">
+    <div id="slideRoot"></div>
+    <div id="rx"></div>
+    <div id="qrOverlay" class="hidden"></div>
+  </div>
+  <div id="bar">
+    <button id="bPrev" title="上一頁 ←">◀</button>
+    <span class="s" id="bPage">1 / 1</span>
+    <button id="bNext" title="下一頁 →">▶</button>
+    <button id="bReveal" title="揭曉答案 R">揭曉 R</button>
+    <button id="bQR" title="顯示 QR Q">QR Q</button>
+    <button id="bFull" title="全螢幕 F">全螢幕 F</button>
+    <button id="bReset" title="清空所有回答">清空</button>
+    <span class="s" id="bStatus">連線中…</span>
+    <span class="s" id="bPeople">0 人</span>
+    <button id="bHelp">?</button>
+  </div>
+  <div id="help" class="hidden">
+    <b>操作方式</b><br>
+    → / 空白鍵 / PageDown：下一頁<br>
+    ← / PageUp：上一頁<br>
+    R：揭曉或收回答案<br>
+    Q：放大 QR code（讓晚到的同學加入）<br>
+    F：全螢幕<br>
+    點文字牆上的卡片：隱藏那一則<br>
+    簡報筆的翻頁鍵也能用
+  </div>
+</div>
+
+<!-- ============ PHONE ============ -->
+<div id="phone" class="hidden">
+  <div class="ph-top"><b>Authors and Machines</b><span class="st" id="pSt"><i></i><span id="pStT">連線中…</span></span></div>
+  <div class="ph-main" id="pMain"></div>
+  <div class="ph-rx" id="pRx">
+    <button data-e="0" aria-label="鼓掌">👏</button>
+    <button data-e="1" aria-label="驚訝">😮</button>
+    <button data-e="2" aria-label="思考">🤔</button>
+    <button data-e="3" aria-label="喜歡">❤️</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---------- shared helpers ---------- */
+const PREFIX = "aamdeck-";
+const EMOJI = ["👏","😮","🤔","❤️"];
+const QCOLORS = ["#2B5A96","#EE7A2B","#3F7A4A","#8E5BA8"];
+const QUADS = ["有構思 ＋ 有執行","有構思 ＋ 沒執行","只有點子 ＋ 有執行","只有點子 ＋ 沒執行"];
+function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function rid(n){ const a="abcdefghjkmnpqrstuvwxyz23456789"; let s=""; const r=new Uint32Array(n); (crypto||window.msCrypto).getRandomValues(r); for(let i=0;i<n;i++) s+=a[r[i]%a.length]; return s; }
+function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function joinUrl(code){ return location.origin + location.pathname + "?join=" + code; }
+function qrSvg(text){
+  if (typeof qrcode !== "function") return '<div style="font-size:14px;color:#9B2C2C;padding:20px">QR 元件載入失敗，請改用下方網址</div>';
+  const q = qrcode(0, "M"); q.addData(text); q.make();
+  return q.createSvgTag({cellSize: 8, margin: 2, scalable: true});
+}
+
+/* ---------- illustrations (original drawings) ---------- */
+const SVG = {
+camera:'<svg viewBox="0 0 168 168" aria-hidden="true"><rect x="58" y="38" width="44" height="22" rx="6" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><rect x="20" y="54" width="128" height="88" rx="12" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><circle cx="84" cy="98" r="30" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><circle cx="84" cy="98" r="16" fill="#2B5A96"/><circle cx="78" cy="92" r="5" fill="#F6F1E7"/><rect x="118" y="64" width="18" height="12" rx="3" fill="#EE7A2B"/></svg>',
+flowers:'<svg viewBox="0 0 168 168" aria-hidden="true"><circle cx="138" cy="30" r="14" fill="#E8C547"/><path d="M138 6V0M138 60V54M114 30H108M168 30H162M121 13L117 9M159 51L155 47M121 47L117 51M159 9L155 13" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/><path d="M12 148H156" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M40 148V88M84 148V70M126 148V96" stroke="#3F7A4A" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="70" r="10" fill="#EE7A2B"/><circle cx="28" cy="80" r="10" fill="#EE7A2B"/><circle cx="52" cy="80" r="10" fill="#EE7A2B"/><circle cx="33" cy="94" r="10" fill="#EE7A2B"/><circle cx="47" cy="94" r="10" fill="#EE7A2B"/><circle cx="40" cy="84" r="7" fill="#E8C547"/><circle cx="84" cy="52" r="10" fill="#2B5A96"/><circle cx="72" cy="62" r="10" fill="#2B5A96"/><circle cx="96" cy="62" r="10" fill="#2B5A96"/><circle cx="77" cy="76" r="10" fill="#2B5A96"/><circle cx="91" cy="76" r="10" fill="#2B5A96"/><circle cx="84" cy="66" r="7" fill="#E8C547"/><circle cx="126" cy="80" r="9" fill="#A8552A"/><circle cx="115" cy="89" r="9" fill="#A8552A"/><circle cx="137" cy="89" r="9" fill="#A8552A"/><circle cx="120" cy="101" r="9" fill="#A8552A"/><circle cx="132" cy="101" r="9" fill="#A8552A"/><circle cx="126" cy="92" r="6" fill="#E8C547"/></svg>',
+sculpt:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M28 150H140" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M44 150L84 64L124 150Z" fill="#1B2433"/><path d="M84 64Q112 28 148 34" stroke="#1B2433" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="148" cy="34" r="12" fill="#A8552A"/><path d="M84 64Q60 36 26 44" stroke="#1B2433" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="26" cy="44" r="9" fill="#2B5A96"/><path d="M58 120L46 112M60 128L44 130M64 114L58 102" stroke="#EE7A2B" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="122" r="5" fill="#E8C547"/></svg>',
+money:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M58 62Q46 40 64 34H100Q118 40 106 62Q140 86 132 128Q128 146 110 146H54Q36 146 32 128Q24 86 58 62Z" fill="#E8C547" stroke="#1B2433" stroke-width="4" stroke-linejoin="round"/><path d="M56 62H108" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M82 82V128M94 90Q90 84 82 84Q72 84 72 94Q72 104 82 105Q92 106 92 116Q92 126 82 126Q74 126 70 120" stroke="#1B2433" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="144" cy="144" rx="18" ry="7" fill="#C9A227" stroke="#1B2433" stroke-width="3"/><ellipse cx="144" cy="134" rx="18" ry="7" fill="#C9A227" stroke="#1B2433" stroke-width="3"/><ellipse cx="144" cy="124" rx="18" ry="7" fill="#E8C547" stroke="#1B2433" stroke-width="3"/></svg>',
+court:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M84 18L150 52H18Z" fill="#A8552A" stroke="#1B2433" stroke-width="4" stroke-linejoin="round"/><path d="M30 60H138V70H30Z" fill="#1B2433"/><path d="M44 74V128M72 74V128M96 74V128M124 74V128" stroke="#1B2433" stroke-width="10"/><path d="M22 132H146V146H22Z" fill="#1B2433"/></svg>'
+};
+
+/* ---------- slides ---------- */
+const POLL_AI = ["下指令的使用者","開發 AI 的公司","AI 自己","沒有人，不受保護"];
+const SLIDES = [
+ {id:"cover", title:"封面", act:{type:"none"}},
+ {id:"start", title:"開場問答", act:{type:"poll", key:"start", q:"用 AI 生成一張圖，它的著作權屬於誰？", opts:POLL_AI}},
+ {id:"thesis", title:"一句話看懂", act:{type:"none"}},
+ {id:"research", title:"研究內容、目的、結果", act:{type:"none"}},
+ {id:"theory", title:"作者的定義：構思＋執行", act:{type:"none"}},
+ {id:"v-sarony", title:"案例一：Sarony", act:{type:"poll", key:"sarony", q:"這張王爾德肖像，作者是誰？", opts:["攝影師 Sarony","按快門的助手","相機","被拍的王爾德"], answer:0,
+   note:"有構思＋有執行：Sarony 安排了姿勢、服裝、光線與表情。快門可能是助手按的，照樣是作者。重點不是誰按快門，而是誰掌控畫面。"}},
+ {id:"v-kelley", title:"案例二：Kelley", act:{type:"poll", key:"kelley", q:"Kelley 精心規劃的野花花園，受著作權保護嗎？", opts:["受保護，Kelley 是作者","不受保護"], answer:1,
+   note:"有構思＋沒執行：色塊設計得很仔細，但花怎麼長由大自然決定。法院認定只剩想法，法律不保護想法。"}},
+ {id:"v-calder", title:"案例三：Calder", act:{type:"poll", key:"calder", q:"Calder 畫草圖、焊工焊出大型雕塑，作者是誰？", opts:["Calder","焊工","兩人共同","鐵工廠老闆"], answer:0,
+   note:"焊工有動手，但樣子由 Calder 決定，焊工只是代工。例外：如果助手自己做創作決定（像動畫案的動畫師），就會變成作者。"}},
+ {id:"v-nottage", title:"案例四：Nottage", act:{type:"poll", key:"nottage", q:"公司出錢、出器材，派攝影師去拍板球選手，誰是作者？", opts:["出錢的公司","實際拍攝的攝影師","兩者共同"], answer:1,
+   note:"只有點子＋沒執行：付錢、提供器材、只想出點子、出資派人去拍的人，都不是作者。作者是把東西做出來的「主導心智」。"}},
+ {id:"quads", title:"四大象限", act:{type:"none"}},
+ {id:"game", title:"換你判斷：四象限分類", act:{type:"quad", key:"game", items:[
+   {t:"自己構圖、自己按快門的手機攝影者", a:0},
+   {t:"在 AI 打了 300 字詳細描述，但管不到它怎麼畫的人", a:1},
+   {t:"照著客戶詳細草圖接案的繪師", a:2},
+   {t:"付費訂閱 AI，只打「畫一隻貓」的人", a:3}]}},
+ {id:"sheep", title:"小王子的故事", act:{type:"none"}},
+ {id:"prompt", title:"換你當小王子", act:{type:"text", key:"prompt", q:"換你當小王子：寫一句話，描述你要 AI 畫的羊", ph:"例：一隻戴紅色圍巾、在月球上吃草的捲毛小羊"}},
+ {id:"v-prompt", title:"你是作者嗎？", act:{type:"poll", key:"youauthor", q:"你寫得這麼詳細，依本文，你是這張 AI 圖的作者嗎？", opts:["是，我是作者","不是，作者是 AI 公司","可能沒有作者"], answer:2,
+   note:"有構思、沒執行：描述再詳細，只要管不到 AI 怎麼畫，依本文都可能沒有作者。兩個人輸入同樣的描述，會得到同樣（或由工程師設定的隨機）的結果。"}},
+ {id:"flow", title:"判斷流程", act:{type:"none"}},
+ {id:"law", title:"各國法律", act:{type:"none"}},
+ {id:"v-gema", title:"猜判決：GEMA v. OpenAI", act:{type:"poll", key:"gema", q:"ChatGPT 能背出歌詞，德國慕尼黑法院（2025-11）判誰贏？", opts:["音樂權利人 GEMA","OpenAI"], answer:0,
+   note:"法院認定歌詞被「記住」在模型裡就構成重製，資料探勘例外不涵蓋，判 OpenAI 停止重製並賠償。"}},
+ {id:"v-getty", title:"猜判決：Getty v. Stability AI", act:{type:"poll", key:"getty", q:"Getty 告 Stability AI 拿圖訓練，英國法院（2025-11）在著作權部分判誰贏？", opts:["圖庫 Getty Images","Stability AI"], answer:1,
+   note:"法院認定模型權重不儲存也不重製訓練圖片，不是侵權複製品。Getty 只在商標（浮水印）小勝。"}},
+ {id:"end", title:"結尾問答", act:{type:"poll", key:"end", q:"再問一次：用 AI 生成一張圖，它的著作權屬於誰？", opts:POLL_AI, compare:"start"}},
+ {id:"discuss", title:"討論", act:{type:"none"}}
+];
+
+const isPhone = new URLSearchParams(location.search).has("join");
+if (isPhone) phoneMain(); else hostMain();
+
+/* ===================================================================
+   PROJECTOR
+   =================================================================== */
+function hostMain(){
+  document.getElementById("host").classList.remove("hidden");
+  const saved = load("aam-host") || {};
+  let code = (typeof saved.code === "string" && /^[a-z0-9]{4,8}$/.test(saved.code)) ? saved.code : rid(5);
+  const S = {
+    slide: Number.isInteger(saved.slide) ? Math.min(Math.max(saved.slide,0), SLIDES.length-1) : 0,
+    revealed: saved.revealed || {},
+    votes: saved.votes || {},      // key -> {cid: choice}
+    quad: saved.quad || {},        // cid -> {item: q}
+    texts: saved.texts || [],      // [{id, cid, t, hidden}]
+  };
+  const conns = new Map();         // cid -> conn
+  const rxRate = new Map();
+  let peer = null, retries = 0, status = "連線中…";
+
+  const stage = document.getElementById("stage");
+  const root = document.getElementById("slideRoot");
+  function fit(){
+    const s = Math.min(window.innerWidth/1600, window.innerHeight/900);
+    stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+  }
+  window.addEventListener("resize", fit); fit();
+
+  let saveT = null;
+  function persist(){ clearTimeout(saveT); saveT = setTimeout(()=>store("aam-host", {code, slide:S.slide, revealed:S.revealed, votes:S.votes, quad:S.quad, texts:S.texts.slice(-200)}), 300); }
+
+  /* ----- networking ----- */
+  function setStatus(t){ status = t; document.getElementById("bStatus").textContent = t; const c=document.querySelector(".conn-st"); if(c) c.textContent=t; }
+  function startPeer(){
+    if (typeof Peer !== "function"){ setStatus("同步元件載入失敗（需要網路）"); return; }
+    try{ peer = new Peer(PREFIX + code, {debug:1}); }catch(e){ setStatus("無法建立連線"); return; }
+    peer.on("open", ()=>{ retries = 0; setStatus("已上線，可加入"); });
+    peer.on("connection", onConn);
+    peer.on("disconnected", ()=>{ setStatus("重新連線中…"); setTimeout(()=>{ try{ if(peer && !peer.destroyed) peer.reconnect(); }catch(e){} }, 1500); });
+    peer.on("error", (e)=>{
+      if (e && e.type === "unavailable-id"){
+        retries++;
+        try{ peer.destroy(); }catch(_){}
+        if (retries <= 3){ setStatus("房間代碼占用中，重試…"); setTimeout(startPeer, 3000); }
+        else { code = rid(5); retries = 0; persist(); render(); startPeer(); }
+      } else if (e && (e.type === "network" || e.type === "server-error" || e.type === "socket-error" || e.type === "socket-closed")){
+        setStatus("網路不穩，重試中…");
+        setTimeout(()=>{ try{ if(peer && !peer.destroyed) peer.reconnect(); }catch(_){} }, 3000);
+      } else { setStatus("連線錯誤：" + (e && e.type || "未知")); }
+    });
+  }
+  function onConn(conn){
+    let cid = null;
+    conn.on("data", (d)=>{
+      if (!d || typeof d !== "object" || typeof d.t !== "string") return;
+      if (d.t === "hello"){
+        if (typeof d.cid !== "string" || !/^[a-z0-9]{6,24}$/.test(d.cid)) return;
+        cid = d.cid; const old = conns.get(cid); if (old && old !== conn){ try{ old.close(); }catch(_){} }
+        conns.set(cid, conn); updatePeople(); sendState(conn); return;
+      }
+      if (!cid) return;
+      handle(d, cid);
+    });
+    conn.on("close", ()=>{ if (cid && conns.get(cid) === conn){ conns.delete(cid); updatePeople(); } });
+    conn.on("error", ()=>{});
+  }
+  function updatePeople(){
+    const n = conns.size;
+    document.getElementById("bPeople").textContent = n + " 人";
+    document.querySelectorAll(".people-n").forEach(e=>e.textContent = n);
+  }
+  function publicState(){
+    const sl = SLIDES[S.slide], a = sl.act, out = {t:"state", n:S.slide+1, total:SLIDES.length, title:sl.title, act:{type:a.type}};
+    if (a.type === "poll"){ out.act.key=a.key; out.act.q=a.q; out.act.opts=a.opts; }
+    if (a.type === "quad"){ out.act.key=a.key; out.act.items=a.items.map(i=>i.t); }
+    if (a.type === "text"){ out.act.key=a.key; out.act.q=a.q; out.act.ph=a.ph; }
+    if (a.key && S.revealed[a.key]){
+      out.revealed = true;
+      if (a.type === "poll"){ out.answer = (a.answer ?? null); out.note = a.note || null; }
+      if (a.type === "quad"){ out.answers = a.items.map(i=>i.a); }
+    }
+    return out;
+  }
+  function sendState(conn){ try{ conn.open && conn.send(publicState()); }catch(_){} }
+  function broadcast(){ const m = publicState(); conns.forEach(c=>{ try{ if(c.open) c.send(m); }catch(_){} }); }
+
+  function handle(d, cid){
+    const a = SLIDES[S.slide].act;
+    if (d.t === "vote"){
+      if (a.type !== "poll" || d.key !== a.key) return;
+      const c = d.choice; if (!Number.isInteger(c) || c < 0 || c >= a.opts.length) return;
+      (S.votes[a.key] = S.votes[a.key] || {})[cid] = c; persist(); live(); return;
+    }
+    if (d.t === "quad"){
+      if (a.type !== "quad") return;
+      const it = d.item, q = d.q;
+      if (!Number.isInteger(it) || it < 0 || it >= a.items.length || !Number.isInteger(q) || q < 0 || q > 3) return;
+      (S.quad[cid] = S.quad[cid] || {})[it] = q; persist(); live(); return;
+    }
+    if (d.t === "text"){
+      if (a.type !== "text" || typeof d.text !== "string") return;
+      const t = d.text.replace(/\s+/g," ").trim().slice(0, 80); if (!t) return;
+      if (S.texts.filter(x=>x.cid===cid).length >= 3) return;
+      S.texts.push({id: rid(8), cid, t, hidden:false}); persist(); live(); return;
+    }
+    if (d.t === "react"){
+      const e = d.e; if (!Number.isInteger(e) || e < 0 || e > 3) return;
+      const now = Date.now(), arr = (rxRate.get(cid) || []).filter(x=>now-x<2000);
+      if (arr.length >= 6) return; arr.push(now); rxRate.set(cid, arr);
+      flyEmoji(EMOJI[e]);
+    }
+  }
+  function flyEmoji(ch){
+    const rx = document.getElementById("rx"), f = el("div","fly",ch);
+    f.style.left = (60 + Math.random()*1480) + "px";
+    f.style.animationDuration = (2.6 + Math.random()*1.2) + "s";
+    rx.appendChild(f); setTimeout(()=>f.remove(), 4200);
+    while (rx.children.length > 40) rx.firstChild.remove();
+  }
+
+  /* ----- rendering ----- */
+  function miniQR(){
+    return '<div class="mini-qr"><div class="q">' + qrSvg(joinUrl(code)) + '</div><p>掃描加入<br><b>' + code.toUpperCase() + '</b><br><span class="live-dot"></span><span class="people-n">' + conns.size + '</span> 人在線</p></div>';
+  }
+  function joinBox(){
+    const fileWarn = location.protocol === "file:" ? '<div class="warn">現在是本機開啟（file://），手機掃不到。請把 index.html 放到網路上（例如 GitHub Pages）再開啟。</div>' : '';
+    return '<div class="join-box"><div class="q">' + qrSvg(joinUrl(code)) + '</div><p>拿出手機，掃描加入互動</p><div class="code">' + code.toUpperCase() + '</div><p class="cnt"><span class="people-n">' + conns.size + '</span> 人已加入</p><p class="url-hint"></p><p class="url-hint conn-st">' + status + '</p>' + fileWarn + '</div>';
+  }
+  function head(eyebrow, title){ return '<div class="topline"><i></i><b></b></div>' + (eyebrow ? '<p class="eyebrow">' + eyebrow + '</p>' : '') + '<h2>' + title + '</h2>'; }
+  function pollFrame(eyebrow, title, illus){
+    return head(eyebrow, title) + '<div class="poll"><div class="left">' + (illus ? '<div class="illus">' + illus + '</div>' : '') + '<p class="votes-n"><span class="live-dot"></span>已作答 <b class="vn">0</b> 人・手機上作答</p><div class="rv"></div></div><div class="right bars"></div></div>';
+  }
+  const R = {
+    cover: ()=> '<div class="cover"><div class="l"><div class="topline" style="width:520px"><i></i><b></b></div><p class="eyebrow">論文導讀｜Berkeley Technology Law Journal, Vol. 34 (2019)</p><h1>Authors<br>and Machines</h1><p class="sub">AI 生出來的作品，<em style="font-style:normal;color:var(--orange)">作者</em>是誰？</p><p class="by">Jane C. Ginsburg &amp; Luke Ali Budiardjo<br>報告人：廖冠皓</p></div>' + joinBox() + '</div>',
+    start: ()=> pollFrame("開場問答・先憑直覺", "用 AI 生成一張圖，<em>著作權</em>屬於誰？", null),
+    thesis: ()=> '<div style="display:flex;flex-direction:column;justify-content:center;height:100%">' + '<p class="eyebrow">一句話看懂這篇</p><h2 style="font-size:80px;line-height:1.25">「電腦能不能當作者？」<br>是<em>問錯了問題</em>。</h2><p class="lead" style="font-size:32px">該問的是：設計機器的人、使用機器的人，誰<b>同時</b>完成了「構思」與「執行」？<br>兩邊都沒有，這個產出就<b>沒有作者</b>，不受著作權保護。</p></div>',
+    research: ()=> head("研究內容・目的・結果", "從舊案例找出「作者」的定義，再套到 <em>AI</em>") + '<div class="row" style="flex:1"><div class="card" style="flex:1"><p class="tag">研究內容</p><h3>回頭看舊案例</h3><p>攝影、代筆人、猴子自拍、野花花園、電玩、共同著作，歸納法院怎麼判斷作者，再套到機器上。</p></div><div class="card" style="flex:1"><p class="tag">研究目的</p><h3>三個問題</h3><p>作者是什麼？用機器創作時誰是作者？沒有作者的東西需要新保護嗎？</p></div><div class="card" style="flex:1;background:var(--blue-bg)"><p class="tag blue">研究結果</p><h3>四種歸屬</h3><p>普通工具→使用者；完全生成型→設計者；即時合作→共同作者；都不是→<b>沒有作者</b>。</p></div></div>',
+    theory: ()=> head("核心理論", "<em>作者</em>的定義　<em>構思 ＋ 執行</em>") + '<div class="row" style="flex:1;align-items:stretch"><div class="card" style="flex:1"><h3>構思 Conception</h3><p>腦中有具體的創作計畫，不只是「我想要一隻羊」，而是顏色、體型、表情。可以邊做邊改，也可以是一套設計好的程序。</p></div><div class="card" style="flex:1"><h3>執行 Execution</h3><p>讓作品真正生出來，或掌控它怎麼生出來。不必親手做，可以交給助手、相機、機器，但過程要在你的控制下。</p></div></div><p class="lead" style="margin-top:28px">接下來四個案例，<b>先用手機猜</b>，再揭曉答案。</p>',
+    "v-sarony": ()=> pollFrame("案例一｜Burrow-Giles v. Sarony（美國最高法院，1884）", "攝影師安排一切，<em>快門</em>卻是助手按的", SVG.camera),
+    "v-kelley": ()=> pollFrame("案例二｜Kelley v. Chicago Park District（第七巡迴上訴法院）", "規劃好每種花的位置，<em>大自然</em>負責長", SVG.flowers),
+    "v-calder": ()=> pollFrame("案例三｜作者與代筆人", "Calder 給草圖，<em>焊工</em>焊出雕塑", SVG.sculpt),
+    "v-nottage": ()=> pollFrame("案例四｜Nottage v. Jackson（英國，1883）", "出錢、出器材、<em>出點子</em>的公司", SVG.money),
+    quads: ()=> head("整理", "四大象限") + '<div class="g2"><div class="card yes">' + SVG.camera + '<div><p class="tag blue">有構思 ＋ 有執行</p><h3>攝影師 Sarony</h3><p>安排姿勢、服裝、光線與表情。快門可能是助手按的，照樣是作者。</p></div></div><div class="card">' + SVG.flowers + '<div><p class="tag">有構思 ＋ 沒執行</p><h3>Kelley 的野花花園</h3><p>色塊設計得很仔細，但花怎麼長由大自然決定。只剩想法，不受保護。</p></div></div><div class="card">' + SVG.sculpt + '<div><p class="tag">只有點子 ＋ 有執行</p><h3>照指示做事的焊工</h3><p>雕塑由焊工焊出，但樣子由 Calder 決定，焊工只是代工。</p></div></div><div class="card">' + SVG.money + '<div><p class="tag">只有點子 ＋ 沒執行</p><h3>出錢、出器材的人</h3><p>付錢、提供器材、只想出點子的人，都不是作者。</p></div></div></div>',
+    game: ()=> head("換你判斷・手機分類", "這四個人，各落在<em>哪一格</em>？") + '<div class="quad-wrap"><div class="quad">' + QUADS.map((q,i)=>'<div class="qd" data-q="'+i+'"><h4>'+q+'</h4><div class="chips"></div></div>').join("") + '</div><div class="legend"></div></div>',
+    sheep: ()=> head("貫穿全文的比喻", "《小王子》：「畫一隻羊給我！」") + '<div class="sheep"><div></div><div class="hd">只給點子</div><div class="hd">詳細描述</div><div class="rh"><b>對人</b><span>飛行員來畫</span></div><div class="c y"><p>小王子只說：「畫一隻羊給我。」</p><p>羊長怎樣，全由飛行員決定</p><p class="r">飛行員是作者</p></div><div class="c y"><p>小王子講清楚毛色、體型、表情，兩人來回修改</p><p>兩人一起決定羊的樣子</p><p class="r">可能是共同作者</p></div><div class="rh"><b>對機器</b><span>作畫機來畫</span></div><div class="c n"><p>對作畫機說：「畫一隻羊給我。」</p><p>機器不能當作者，工程師也料不到你要畫羊</p><p class="r">沒有作者</p></div><div class="c n"><p>描述得很詳細，但機器怎麼畫你管不到</p><p>有構思、沒執行：同樣的指令就得到同樣的圖</p><p class="r">仍可能沒有作者</p></div></div>',
+    prompt: ()=> head("互動實驗・手機輸入", "換你當小王子：描述你要的<em>羊</em>") + '<p class="votes-n" style="margin:-12px 0 16px"><span class="live-dot"></span>已收到 <b class="vn">0</b> 則・點一下卡片可隱藏</p><div class="wall"></div>',
+    "v-prompt": ()=> pollFrame("回到本文", "寫得這麼詳細，<em>你</em>是作者嗎？", null),
+    flow: ()=> head("判斷流程", "三個問題，找出 AI 產出的<em>作者</em>") + '<div class="flow"><div class="st"><div class="qq"><small>問題 1｜構思</small>設計者有可能預見使用者會怎麼完成作品嗎？</div><div class="yes">是 ↓</div><div class="out">完全生成型 → 設計者是作者<span>AARON 自動作畫機、早期電玩</span></div></div><div class="ar"><i>→</i>否</div><div class="st"><div class="qq"><small>問題 2｜執行</small>使用者有控制機器「怎麼做」嗎？</div><div class="yes">是 ↓</div><div class="out">普通工具 → 使用者是作者<span>相機、Word、Minecraft</span></div></div><div class="ar"><i>→</i>否</div><div class="st"><div class="qq"><small>問題 3｜合作</small>雙方有針對這件作品即時合作嗎？</div><div class="yes">是 ↓</div><div class="out">共同著作 → 共同作者<span>工程師陪編輯處理特定稿件</span></div></div><div class="ar"><i>→</i>否</div><div class="end"><b>無作者</b><p>不受著作權保護</p><p>機器翻譯、AI Duet 伴奏、Pandora 清單</p></div></div>',
+    law: ()=> head("各國法律・資料截至 2026 年 12 月", "五個地區，對 AI 產出的<em>態度</em>") + '<table class="law"><tr><th style="width:9%">地區</th><th style="width:33%">AI 產出能不能有著作權？</th><th style="width:30%">核心法源</th><th>指標案例</th></tr><tr><td>美國</td><td>純 AI 不行，要有人類創作</td><td>著作權法 §102(a)、版權局 AI 報告（2025）</td><td>Thaler v. Perlmutter（2025–26）</td></tr><tr><td>英國</td><td>有「電腦生成作品」條款，政府打算廢除</td><td>CDPA 1988 §9(3)</td><td>Getty v. Stability AI（2025）</td></tr><tr><td>歐盟</td><td>須是作者自己的智慧創作；重點在訓練透明</td><td>DSM 指令第 4 條、AI 法第 53 條</td><td>GEMA v. OpenAI（德國，2025）</td></tr><tr><td>台灣</td><td>純 AI 不行，看誰能「實質控制」AI</td><td>著作權法第 3 條、智慧局指引 1.0（2026）</td><td>以智慧局見解為主</td></tr><tr><td>中國</td><td>較開放：人投入夠多，AI 圖也能受保護</td><td>著作權法第 3 條、AI 內容標識辦法（2025）</td><td>北京 AI 文生圖案（2023）</td></tr></table><p class="lead" style="margin-top:20px;font-size:24px">接下來兩個真實判決，<b>先猜誰贏</b>。</p>',
+    "v-gema": ()=> pollFrame("猜判決・德國慕尼黑第一地方法院（2025-11-11）", "GEMA v. <em>OpenAI</em>", SVG.court),
+    "v-getty": ()=> pollFrame("猜判決・英國高等法院（2025-11-04）", "Getty Images v. <em>Stability AI</em>", SVG.court),
+    end: ()=> head("結尾問答・再問一次", "聽完之後，你的答案<em>變了嗎</em>？") + '<p class="votes-n" style="margin:-12px 0 16px"><span class="live-dot"></span>現在已作答 <b class="vn">0</b> 人</p><div class="cmp"><div class="col"><h4>開場時</h4><div class="bars-a"></div></div><div class="col"><h4>現在</h4><div class="bars-b"></div></div></div>',
+    discuss: ()=> '<div class="topline"><i></i><b></b></div><p class="eyebrow">討論</p><h2>留給大家的三個問題</h2><ol class="disc"><li>你在 Midjourney 改了十次 prompt，你是作者嗎？依本文、依北京法院，答案各是什麼？</li><li>沉浸式劇場、密室逃脫裡，觀眾的選擇改變了演出，觀眾算作者嗎？比較像小精靈，還是 Minecraft？</li><li>「沒有作者」的 AI 內容越來越多，需要立新權利保護嗎？</li></ol><p class="lead" style="margin-top:auto">謝謝聆聽！想說什麼，用手機按表情回饋 👏😮🤔❤️</p>'
+  };
+
+  function render(){
+    const sl = SLIDES[S.slide];
+    root.innerHTML = '<div class="slide">' + R[sl.id]() + '</div>' + (sl.id === "cover" ? '' : miniQR()) + '<div class="pn">' + (S.slide+1) + ' / ' + SLIDES.length + '</div>';
+    const hint = root.querySelector(".join-box .url-hint"); if (hint) hint.textContent = joinUrl(code);
+    document.getElementById("bPage").textContent = (S.slide+1) + " / " + SLIDES.length;
+    const a = sl.act;
+    document.getElementById("bReveal").disabled = !(a.key && (a.answer != null || a.type === "quad"));
+    live(); broadcast(); persist();
+    if (!document.getElementById("qrOverlay").classList.contains("hidden")) showQR(true);
+  }
+  function tally(key, n){ const c = new Array(n).fill(0), v = S.votes[key] || {}; for (const k in v){ const x=v[k]; if (x>=0 && x<n) c[x]++; } return c; }
+  function bars(container, opts, counts, answer, revealed){
+    container.textContent = "";
+    const tot = counts.reduce((a,b)=>a+b,0);
+    opts.forEach((o,i)=>{
+      const b = el("div","bar" + (revealed && answer===i ? " correct" : "")), f = el("div","fill");
+      f.style.width = (tot ? Math.round(counts[i]*100/tot) : 0) + "%";
+      b.appendChild(f); b.appendChild(el("div","lab",o));
+      b.appendChild(el("div","num", counts[i] + " 票" + (tot ? "・" + Math.round(counts[i]*100/tot) + "%" : "")));
+      container.appendChild(b);
+    });
+  }
+  function live(){
+    const sl = SLIDES[S.slide], a = sl.act;
+    if (a.type === "poll"){
+      const counts = tally(a.key, a.opts.length), tot = counts.reduce((x,y)=>x+y,0);
+      const vn = root.querySelector(".vn"); if (vn) vn.textContent = tot;
+      if (a.compare){
+        bars(root.querySelector(".bars-a"), a.opts, tally(a.compare, a.opts.length), null, false);
+        bars(root.querySelector(".bars-b"), a.opts, counts, null, false);
+        return;
+      }
+      const rev = !!S.revealed[a.key];
+      bars(root.querySelector(".bars"), a.opts, counts, a.answer, rev);
+      const rv = root.querySelector(".rv"); rv.textContent = "";
+      if (rev && a.note){ const box = el("div","reveal"); box.appendChild(el("b",null,"揭曉｜")); box.appendChild(document.createTextNode(a.note)); rv.appendChild(box); }
+      else if (a.answer != null){ rv.appendChild(el("p","votes-n","大家作答後，按 R 揭曉答案")); }
+    }
+    if (a.type === "quad"){
+      const rev = !!S.revealed[a.key];
+      const cnt = a.items.map(()=>[0,0,0,0]); let people = 0;
+      for (const c in S.quad){ const m = S.quad[c]; let any=false; for (const it in m){ const i=+it, q=m[it]; if (cnt[i] && q>=0 && q<4){ cnt[i][q]++; any=true; } } if(any) people++; }
+      root.querySelectorAll(".qd").forEach((box)=>{
+        const q = +box.dataset.q, chips = box.querySelector(".chips"); chips.textContent = "";
+        
+        a.items.forEach((it,i)=>{
+          const n = cnt[i][q]; if (!n && !(rev && it.a===q)) return;
+          const ch = el("span","chip" + (rev && it.a===q ? " ok" : "")), k = el("span","k",String.fromCharCode(65+i));
+          k.style.background = QCOLORS[i]; ch.appendChild(k); ch.appendChild(document.createTextNode(n + " 人"));
+          ch.style.transform = "scale(" + (1 + Math.min(n,30)/40) + ")"; ch.style.transformOrigin = "left center"; ch.style.margin = "0 " + (Math.min(n,30)*1.5) + "px 0 0";
+          chips.appendChild(ch);
+        });
+      });
+      const lg = root.querySelector(".legend"); lg.textContent = "";
+      const pn = el("p","votes-n"); pn.appendChild(el("span","live-dot")); pn.appendChild(document.createTextNode("已作答 " + people + " 人" + (rev ? "・已揭曉" : "・按 R 揭曉"))); lg.appendChild(pn);
+      a.items.forEach((it,i)=>{
+        const row = el("div","it"), k = el("span","k",String.fromCharCode(65+i)); k.style.background = QCOLORS[i];
+        const p = el("p",null,it.t); if (rev) p.appendChild(el("small",null,"→ " + QUADS[it.a]));
+        row.appendChild(k); row.appendChild(p); lg.appendChild(row);
+      });
+    }
+    if (a.type === "text"){
+      const wall = root.querySelector(".wall"); if (!wall) return;
+      const vis = S.texts.filter(x=>!x.hidden);
+      root.querySelector(".vn").textContent = vis.length;
+      wall.textContent = "";
+      if (!vis.length){ wall.appendChild(el("p","empty","等待大家從手機送出描述…")); return; }
+      vis.slice(-30).forEach(x=>{ const c = el("div","wcard",x.t); c.title="點一下隱藏"; c.addEventListener("click",()=>{ x.hidden=true; persist(); live(); }); wall.appendChild(c); });
+    }
+  }
+
+  function go(n){ n = Math.max(0, Math.min(SLIDES.length-1, n)); if (n === S.slide) return; S.slide = n; render(); }
+  function toggleReveal(){ const a = SLIDES[S.slide].act; if (!a.key || !(a.answer != null || a.type === "quad")) return; S.revealed[a.key] = !S.revealed[a.key]; persist(); live(); broadcast(); }
+  function showQR(force){
+    const ov = document.getElementById("qrOverlay");
+    if (!force && !ov.classList.contains("hidden")){ ov.classList.add("hidden"); return; }
+    ov.innerHTML = joinBox(); const h = ov.querySelector(".url-hint"); if (h) h.textContent = joinUrl(code);
+    ov.classList.remove("hidden");
+  }
+  document.getElementById("qrOverlay").addEventListener("click", ()=>document.getElementById("qrOverlay").classList.add("hidden"));
+  document.getElementById("bPrev").onclick = ()=>go(S.slide-1);
+  document.getElementById("bNext").onclick = ()=>go(S.slide+1);
+  document.getElementById("bReveal").onclick = toggleReveal;
+  document.getElementById("bQR").onclick = ()=>showQR(false);
+  document.getElementById("bFull").onclick = fullscreen;
+  document.getElementById("bHelp").onclick = ()=>document.getElementById("help").classList.toggle("hidden");
+  document.getElementById("bReset").onclick = ()=>{
+    if (!confirm("確定清空所有投票、分類和文字牆嗎？（房間代碼不變）")) return;
+    S.votes = {}; S.quad = {}; S.texts = []; S.revealed = {}; persist(); render();
+  };
+  function fullscreen(){ const d=document.documentElement; if (!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); } else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } }
+  document.addEventListener("keydown",(e)=>{
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    const k = e.key;
+    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter"){ e.preventDefault(); go(S.slide+1); }
+    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace"){ e.preventDefault(); go(S.slide-1); }
+    else if (k === "r" || k === "R"){ toggleReveal(); }
+    else if (k === "q" || k === "Q"){ showQR(false); }
+    else if (k === "f" || k === "F"){ fullscreen(); }
+    else if (k === "Escape"){ document.getElementById("qrOverlay").classList.add("hidden"); document.getElementById("help").classList.add("hidden"); }
+    else if (k === "Home"){ go(0); } else if (k === "End"){ go(SLIDES.length-1); }
+  });
+  let idleT = null; const bar = document.getElementById("bar");
+  function wake(){ bar.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(()=>bar.classList.add("idle"), 2500); }
+  document.addEventListener("mousemove", wake); wake();
+
+  render(); persist(); startPeer();
+}
+
+/* ===================================================================
+   PHONE
+   =================================================================== */
+function phoneMain(){
+  document.getElementById("phone").classList.remove("hidden");
+  const main = document.getElementById("pMain");
+  let code = (new URLSearchParams(location.search).get("join") || "").toLowerCase().replace(/[^a-z0-9]/g,"");
+  let cid = load("aam-cid"); if (typeof cid !== "string" || !/^[a-z0-9]{6,24}$/.test(cid)){ cid = rid(12); store("aam-cid", cid); }
+  const mine = load("aam-mine-" + code) || {votes:{}, quad:{}, sent:0};
+  let peer = null, conn = null, state = null, reconT = null, sentThis = 0;
+
+  function setSt(t, ok){ document.getElementById("pStT").textContent = t; document.getElementById("pSt").classList.toggle("ok", !!ok); }
+  function save(){ store("aam-mine-" + code, mine); }
+
+  if (!code){ askCode(); return; }
+  start();
+
+  function askCode(){
+    main.textContent = "";
+    main.appendChild(el("h2",null,"輸入投影上的房間代碼"));
+    const f = el("div","join-form"), inp = el("input"); inp.maxLength = 8; inp.autocapitalize = "off"; inp.placeholder = "例如 K7M2P";
+    const b = el("button","send","加入"); b.onclick = ()=>{ const v = inp.value.toLowerCase().replace(/[^a-z0-9]/g,""); if (v.length>=4) location.search = "?join=" + v; };
+    f.appendChild(inp); f.appendChild(b); main.appendChild(f);
+  }
+  function start(){
+    renderWaiting("正在連到投影…");
+    if (typeof Peer !== "function"){ setSt("載入失敗"); renderWaiting("同步元件載入失敗，請確認網路後重新整理。"); return; }
+    peer = new Peer({debug:1});
+    peer.on("open", connect);
+    peer.on("disconnected", ()=>{ setSt("重新連線中…"); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(_){} }, 1500); });
+    peer.on("error", (e)=>{
+      if (e && e.type === "peer-unavailable"){ setSt("等待投影開啟…"); renderWaiting("找不到這個房間。請確認代碼，或等報告人打開投影頁。"); schedule(3000); }
+      else { setSt("網路不穩，重試中…"); schedule(4000); }
+    });
+  }
+  function schedule(ms){ clearTimeout(reconT); reconT = setTimeout(connect, ms); }
+  function connect(){
+    if (!peer || peer.destroyed) return;
+    if (peer.disconnected){ try{ peer.reconnect(); }catch(_){} schedule(2000); return; }
+    try{ if (conn) conn.close(); }catch(_){}
+    conn = peer.connect(PREFIX + code, {reliable:true});
+    conn.on("open", ()=>{ setSt("已連線", true); conn.send({t:"hello", cid}); });
+    conn.on("data", (d)=>{ if (d && d.t === "state"){ state = d; renderState(); } });
+    conn.on("close", ()=>{ setSt("重新連線中…"); schedule(2000); });
+    conn.on("error", ()=>{ schedule(3000); });
+  }
+  function send(m){ try{ if (conn && conn.open){ conn.send(m); return true; } }catch(_){} return false; }
+
+  function renderWaiting(msg){ main.textContent = ""; main.appendChild(el("h2",null,"Authors and Machines 互動導讀")); main.appendChild(el("p","ph-p",msg)); }
+  function renderState(){
+    const s = state, a = s.act || {}; main.textContent = "";
+    main.appendChild(el("p","ph-sub","第 " + s.n + " / " + s.total + " 頁・" + (s.title || "")));
+    if (a.type === "poll") return renderPoll(a, s);
+    if (a.type === "quad") return renderQuad(a, s);
+    if (a.type === "text") return renderText(a);
+    main.appendChild(el("h2",null,"請看投影 👀"));
+    main.appendChild(el("p","ph-p","這一頁沒有互動。等一下報告人翻到互動頁，你的手機會自動切換。隨時可以按下方表情回饋。"));
+  }
+  function renderPoll(a, s){
+    main.appendChild(el("h2",null,a.q));
+    const my = mine.votes[a.key];
+    (a.opts || []).forEach((o,i)=>{
+      const b = el("button","opt" + (my===i ? " sel" : "") + (s.revealed && s.answer===i ? " right" : ""), o);
+      b.onclick = ()=>{ if (send({t:"vote", key:a.key, choice:i})){ mine.votes[a.key] = i; save(); renderState(); } else setSt("尚未連線"); };
+      main.appendChild(b);
+    });
+    if (my != null) main.appendChild(el("p","ok-msg","已送出！想改答案可以再點一次。"));
+    if (s.revealed && s.note){ const r = el("div","ph-reveal"); r.appendChild(el("b",null,"揭曉｜")); r.appendChild(document.createTextNode(s.note)); main.appendChild(r); }
+  }
+  function renderQuad(a, s){
+    main.appendChild(el("h2",null,"這四個人，各落在哪一格？"));
+    main.appendChild(el("p","ph-p","每個人選一格，投影上會即時顯示大家的分類。"));
+    const my = mine.quad[a.key] || {};
+    (a.items || []).forEach((t,i)=>{
+      const box = el("div","qitem"), p = el("p"), k = el("span","k",String.fromCharCode(65+i)); k.style.background = QCOLORS[i];
+      p.appendChild(k); p.appendChild(document.createTextNode(t)); box.appendChild(p);
+      const g = el("div","qbtns");
+      QUADS.forEach((qn,q)=>{
+        const b = el("button", (my[i]===q ? "sel" : "") + (s.revealed && s.answers && s.answers[i]===q ? " right" : ""), qn);
+        b.onclick = ()=>{ if (send({t:"quad", item:i, q})){ my[i] = q; mine.quad[a.key] = my; save(); renderState(); } else setSt("尚未連線"); };
+        g.appendChild(b);
+      });
+      box.appendChild(g); main.appendChild(box);
+    });
+  }
+  function renderText(a){
+    main.appendChild(el("h2",null,a.q));
+    const ta = el("textarea"); ta.maxLength = 80; ta.placeholder = a.ph || "";
+    const c = el("div","cnt-s","0 / 80");
+    ta.addEventListener("input", ()=>{ c.textContent = ta.value.length + " / 80"; });
+    const left = 3 - (mine.sent || 0);
+    const b = el("button","send", left > 0 ? "送到投影（還能送 " + left + " 則）" : "已送滿 3 則");
+    b.disabled = left <= 0;
+    b.onclick = ()=>{
+      const v = ta.value.replace(/\s+/g," ").trim(); if (!v) return;
+      if (send({t:"text", text:v.slice(0,80)})){ mine.sent = (mine.sent||0) + 1; save(); renderState(); const ok = el("p","ok-msg","已送出，看看投影！"); main.appendChild(ok); }
+      else setSt("尚未連線");
+    };
+    main.appendChild(ta); main.appendChild(c); main.appendChild(b);
+  }
+  document.querySelectorAll("#pRx button").forEach(b=>{
+    b.addEventListener("click", ()=>{ send({t:"react", e:+b.dataset.e}); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(_){} });
+  });
+}
+</script>
+</body>
+</html>
