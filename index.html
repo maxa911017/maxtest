@@ -1,685 +1,914 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Authors and Machines｜互動導讀</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>AUTHORS AND MACHINES｜互動現場</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap">
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* =====================================================================
+   ① 把 Firebase 給你的設定貼在這裡（步驟見說明）。
+      留空的話，網頁會變成「單機版」：可以玩，但不會同步。
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDRCsTJR9j577JYbdSg_heKegWSJ5GtX1c",
+  authDomain: "finalproject-154c7.firebaseapp.com",
+  databaseURL: "https://finalproject-154c7-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "finalproject-154c7",
+  appId: "1:698894761518:web:b2c216a54ffa5bce5469bf"
+};
+/* ② 房間代號：每次報告可以換一個，就不會混到上次的票 */
+const DEFAULT_ROOM = "authors2026";
+</script>
 <style>
-:root{
-  --bg:#F6F1E7; --bg2:#EFE7D8; --card:#ECE4D4; --card2:#E4D9C4;
-  --ink:#1B2433; --soft:#4A5568; --muted:#7A8190;
-  --orange:#EE7A2B; --brown:#A8552A; --blue:#2B5A96; --blue-bg:#DDE6F2;
-  --alert:#F4DCCD; --green:#3F7A4A; --line:#D8CDB8;
-  --serif:'Noto Serif TC', 'Songti TC', Georgia, serif;
-  --sans:'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', Arial, sans-serif;
-}
-*{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#1B2433;color:var(--ink);font-family:var(--sans)}
-button{font-family:inherit;cursor:pointer}
-.hidden{display:none !important}
-
-/* ===== Projector ===== */
-#host{position:fixed;inset:0;overflow:hidden;background:#1B2433}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;
-  background:var(--bg);overflow:hidden;border-radius:2px}
-#stage::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-120px;height:260px;border-radius:50%;
-  background:radial-gradient(ellipse at center, rgba(230,205,170,.55), rgba(230,205,170,0) 70%);pointer-events:none}
-.slide{position:absolute;inset:0;padding:72px 96px 64px;display:flex;flex-direction:column}
-.topline{display:flex;align-items:center;gap:0;margin-bottom:36px;margin-right:200px}
-.topline i{display:block;width:120px;height:6px;background:var(--brown);border-radius:3px}
-.topline b{display:block;flex:1;height:3px;background:var(--ink);border-radius:2px}
-.eyebrow{font-size:22px;font-weight:700;letter-spacing:3px;color:var(--brown);margin:0 0 12px}
-h1,h2{font-family:var(--serif);margin:0;color:var(--ink)}
-h2{font-size:54px;font-weight:900;line-height:1.25;margin-bottom:32px}
-h2 em{font-style:normal;color:var(--orange)}
-.lead{font-size:28px;line-height:1.6;color:var(--soft);margin:0}
-.row{display:flex;gap:28px}
-.card{background:var(--card);border-radius:18px;padding:32px 34px;box-shadow:0 2px 0 rgba(0,0,0,.04)}
-.card h3{font-family:var(--serif);font-size:34px;margin:0 0 12px}
-.card p{font-size:24px;line-height:1.6;color:var(--soft);margin:0}
-.tag{font-size:20px;font-weight:700;color:var(--brown);margin:0 0 8px;letter-spacing:1px}
-.tag.blue{color:var(--blue)}
-.mini-qr{position:absolute;right:28px;top:22px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:8px 14px 8px 8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.mini-qr .q{width:76px;height:76px}
-.mini-qr .q svg{width:100%;height:100%;display:block}
-.mini-qr p{margin:0;font-size:16px;color:var(--soft);line-height:1.35}
-.mini-qr b{font-size:22px;color:var(--ink);letter-spacing:2px}
-.pn{position:absolute;right:32px;bottom:20px;font-size:18px;color:var(--muted)}
-.live-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#C0392B;margin-right:6px;animation:blink 1.4s infinite}
-@keyframes blink{50%{opacity:.25}}
-
-/* cover */
-.cover{display:flex;gap:60px;align-items:center;height:100%}
-.cover .l{flex:1}
-.cover h1{font-size:96px;font-weight:900;line-height:1.05;margin:16px 0 20px}
-.cover .sub{font-size:44px;font-family:var(--serif);font-weight:700;margin:0 0 36px}
-.cover .by{font-size:24px;color:var(--soft);margin:0;line-height:1.7}
-.join-box{width:430px;background:#fff;border-radius:24px;padding:28px;text-align:center;box-shadow:0 10px 40px rgba(27,36,51,.12)}
-.join-box .q{width:300px;height:300px;margin:0 auto 14px}
-.join-box .q svg{width:100%;height:100%;display:block}
-.join-box p{margin:6px 0;font-size:22px;color:var(--soft)}
-.join-box .code{font-size:40px;font-weight:700;letter-spacing:6px;color:var(--ink)}
-.join-box .cnt{font-size:26px;font-weight:700;color:var(--blue)}
-.url-hint{font-size:16px;color:var(--muted);word-break:break-all}
-.warn{background:#FDECEA;color:#9B2C2C;border-radius:10px;padding:10px 12px;font-size:16px;margin-top:10px}
-
-/* poll */
-.poll{display:flex;gap:48px;flex:1;min-height:0}
-.poll .left{width:520px;display:flex;flex-direction:column;gap:20px}
-.poll .right{flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px}
-.q-big{font-family:var(--serif);font-size:40px;font-weight:900;line-height:1.35;margin:0}
-.bar{position:relative;background:var(--card);border-radius:14px;height:78px;overflow:hidden;display:flex;align-items:center}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;background:#D7C7AA;border-radius:14px;transition:width .6s ease}
-.bar .lab{position:relative;flex:1;padding:0 24px;font-size:28px;font-weight:700}
-.bar .num{position:relative;padding:0 24px;font-size:28px;font-weight:700;color:var(--soft);white-space:nowrap}
-.bar.correct .fill{background:#9DB8DD}
-.bar.correct{outline:4px solid var(--blue)}
-.bar.correct .lab::after{content:"  ✔ 正解";color:var(--blue);font-size:22px}
-.reveal{background:var(--ink);color:#F6F1E7;border-radius:18px;padding:24px 28px;font-size:24px;line-height:1.6}
-.reveal b{color:#F4A56A}
-.votes-n{font-size:22px;color:var(--muted)}
-.illus{background:var(--bg2);border-radius:18px;display:flex;align-items:center;justify-content:center;padding:18px}
-.illus svg{width:100%;height:auto;max-height:280px}
-
-/* quadrant */
-.quad-wrap{display:flex;gap:36px;flex:1;min-height:0}
-.quad{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:16px}
-.qd{background:var(--card);border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-.qd.good{background:var(--blue-bg);outline:3px solid var(--blue)}
-.qd h4{margin:0;font-size:22px;color:var(--brown)}
-.qd.good h4{color:var(--blue)}
-.chips{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start}
-.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-size:20px;font-weight:700;background:#fff;color:var(--ink);transition:transform .3s}
-.chip .k{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;color:#fff;font-size:18px}
-.chip.ok{outline:3px solid var(--blue)}
-.legend{width:430px;display:flex;flex-direction:column;gap:12px}
-.legend .it{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:14px;padding:14px 16px}
-.legend .it .k{flex:none;width:36px;height:36px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:20px}
-.legend .it p{margin:0;font-size:21px;line-height:1.45}
-.legend .it small{display:block;color:var(--blue);font-weight:700;font-size:18px;margin-top:4px}
-
-/* text wall */
-.wall{flex:1;columns:3;column-gap:18px;overflow:hidden}
-.wcard{break-inside:avoid;background:#fff;border-radius:14px;padding:16px 18px;margin:0 0 16px;font-size:22px;line-height:1.5;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;animation:pop .4s ease}
-.wcard::before{content:"🐑 ";}
-@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-.empty{color:var(--muted);font-size:24px}
-
-/* 2x2 grids */
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
-.g2 .card{display:flex;gap:26px;align-items:center;padding:24px 28px}
-.g2 .card svg{flex:none;width:150px;height:150px}
-.g2 .card.yes{background:var(--blue-bg);outline:3px solid var(--blue)}
-.g2 .card h3{font-size:30px;margin:0 0 6px}
-.g2 .card p{font-size:21px}
-.sheep{display:grid;grid-template-columns:180px 1fr 1fr;gap:14px;flex:1}
-.sheep .hd{background:var(--ink);color:#F6F1E7;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;padding:10px}
-.sheep .rh{background:var(--card2);border-radius:12px;display:flex;flex-direction:column;justify-content:center;padding:16px}
-.sheep .rh b{font-family:var(--serif);font-size:30px}
-.sheep .rh span{font-size:19px;color:var(--soft)}
-.sheep .c{border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;justify-content:center}
-.sheep .c.y{background:var(--blue-bg)}
-.sheep .c.n{background:var(--alert)}
-.sheep .c p{margin:0;font-size:21px;line-height:1.5;color:var(--soft)}
-.sheep .c .r{font-size:26px;font-weight:700;color:var(--blue)}
-.sheep .c.n .r{color:var(--brown)}
-.flow{display:flex;align-items:stretch;gap:0;flex:1}
-.flow .st{flex:1;display:flex;flex-direction:column;gap:12px}
-.flow .qq{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;font-size:24px;font-weight:700;line-height:1.45}
-.flow .qq small{display:block;color:var(--brown);font-size:18px;margin-bottom:6px}
-.flow .yes{color:var(--blue);font-weight:700;font-size:20px;padding-left:6px}
-.flow .out{background:var(--card);border-radius:16px;padding:16px 20px;font-size:22px;font-weight:700;line-height:1.45}
-.flow .out span{display:block;font-size:18px;font-weight:400;color:var(--soft);margin-top:4px}
-.flow .ar{width:64px;display:flex;flex-direction:column;align-items:center;padding-top:44px;font-size:20px;font-weight:700;color:var(--brown)}
-.flow .ar i{font-style:normal;font-size:40px;color:var(--ink);line-height:1}
-.flow .end{flex:1;background:var(--alert);border:3px solid var(--brown);border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:center;gap:8px}
-.flow .end b{font-family:var(--serif);font-size:40px;color:var(--brown)}
-.flow .end p{margin:0;font-size:20px;color:var(--soft)}
-table.law{width:100%;border-collapse:collapse;font-size:22px}
-table.law th{background:var(--ink);color:#F6F1E7;text-align:left;padding:14px 16px;font-size:22px}
-table.law td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
-table.law tr:nth-child(odd) td{background:rgba(236,228,212,.6)}
-.cmp{display:flex;gap:40px;flex:1}
-.cmp .col{flex:1;display:flex;flex-direction:column;gap:14px}
-.cmp h4{margin:0 0 4px;font-size:26px}
-.cmp .bar{height:62px}
-.cmp .bar .lab,.cmp .bar .num{font-size:23px}
-.disc{font-size:30px;line-height:1.7;margin:0;padding-left:44px}
-.disc li{margin-bottom:22px}
-
-/* reactions */
-#rx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.fly{position:absolute;bottom:-60px;font-size:54px;animation:fly 3.2s ease-out forwards}
-@keyframes fly{0%{transform:translateY(0) scale(.6);opacity:0}10%{opacity:1}100%{transform:translateY(-760px) scale(1.15);opacity:0}}
-
-/* QR overlay */
-#qrOverlay{position:absolute;inset:0;background:rgba(27,36,51,.88);display:flex;align-items:center;justify-content:center;z-index:5}
-#qrOverlay .join-box{transform:scale(1.25)}
-
-/* host toolbar */
-#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;align-items:center;
-  background:rgba(20,26,38,.92);color:#fff;border-radius:14px;padding:8px 12px;font-size:14px;z-index:10;transition:opacity .4s}
-#bar.idle{opacity:0}
-#bar button{background:#2D3A52;color:#fff;border:0;border-radius:9px;padding:8px 12px;font-size:14px}
-#bar button:hover{background:#3C4C6B}
-#bar .s{padding:0 8px;color:#C9D3E0;white-space:nowrap}
-#help{position:fixed;right:16px;top:16px;background:rgba(20,26,38,.95);color:#E8EDF4;border-radius:12px;padding:16px 20px;font-size:14px;line-height:1.8;z-index:11}
-
-/* ===== Phone ===== */
-#phone{min-height:100%;background:var(--bg);display:flex;flex-direction:column}
-.ph-top{position:sticky;top:0;background:var(--ink);color:#F6F1E7;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;z-index:2;font-size:14px}
-.ph-top b{font-family:var(--serif);font-size:16px}
-.ph-top .st{display:flex;align-items:center;gap:6px}
-.ph-top .st i{width:8px;height:8px;border-radius:50%;background:#E8A33C;display:inline-block}
-.ph-top .st.ok i{background:#4CAF50}
-.ph-main{flex:1;padding:20px 18px 120px}
-.ph-main h2{font-size:24px;margin:6px 0 16px;line-height:1.4}
-.ph-sub{font-size:14px;color:var(--brown);font-weight:700;letter-spacing:1px;margin:0}
-.ph-p{font-size:16px;line-height:1.6;color:var(--soft)}
-.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;font-size:18px;font-weight:700;margin:0 0 12px;color:var(--ink)}
-.opt.sel{border-color:var(--blue);background:var(--blue-bg)}
-.opt.right{border-color:var(--blue)}
-.opt.right::after{content:" ✔";color:var(--blue)}
-.ok-msg{font-size:15px;color:var(--green);font-weight:700;margin:4px 0 12px}
-.ph-reveal{background:var(--ink);color:#F6F1E7;border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.6;margin-top:8px}
-.qitem{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;border:2px solid var(--line)}
-.qitem p{margin:0 0 10px;font-size:16px;font-weight:700;line-height:1.5}
-.qitem .k{display:inline-flex;width:26px;height:26px;border-radius:50%;color:#fff;align-items:center;justify-content:center;font-size:14px;margin-right:6px}
-.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.qbtns button{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:var(--ink)}
-.qbtns button.sel{border-color:var(--blue);background:var(--blue-bg)}
-.qbtns button.right{outline:3px solid var(--blue)}
-textarea{width:100%;min-height:110px;border-radius:14px;border:2px solid var(--line);padding:14px;font-size:17px;font-family:inherit;resize:vertical;background:#fff}
-.send{width:100%;margin-top:10px;background:var(--orange);color:#fff;border:0;border-radius:14px;padding:15px;font-size:18px;font-weight:700}
-.send:disabled{opacity:.5}
-.cnt-s{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
-.ph-rx{position:fixed;left:0;right:0;bottom:0;background:rgba(246,241,231,.97);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-around}
-.ph-rx button{background:#fff;border:2px solid var(--line);border-radius:50%;width:58px;height:58px;font-size:28px}
-.ph-rx button:active{transform:scale(.9)}
-.join-form input{width:100%;font-size:28px;letter-spacing:6px;text-align:center;padding:14px;border-radius:14px;border:2px solid var(--line);text-transform:lowercase}
+:root{--paper:#efe9df;--paper2:#e3dbcd;--ink:#1c1a17;--mute:#6b635a;--red:#9b2f15;--line:#b9ab98;--ok:#2f6b3a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Serif TC",serif;color:var(--ink);background:var(--paper);
+  background-image:radial-gradient(rgba(0,0,0,.035) 1px,transparent 1px);background-size:4px 4px;overflow-x:hidden}
+.mono{font-family:"Courier Prime",monospace;letter-spacing:.08em}
+header{position:sticky;top:0;z-index:20;background:rgba(239,233,223,.96);border-bottom:1px dashed var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.ring{width:18px;height:18px;border:5px solid var(--red);border-radius:50%;flex:none}
+.crumb{font-weight:600;font-size:15px;border-left:2px solid var(--red);padding-left:10px}
+.crumb b{color:var(--red);margin-left:10px;border-left:2px solid var(--red);padding-left:10px}
+.fileno{margin-left:auto;font-size:12px;color:var(--mute)}
+.fileno span{font-family:"Noto Serif TC";font-weight:900;font-size:26px;color:var(--red);margin-left:8px;letter-spacing:0}
+.pill{font-family:"Courier Prime";font-size:12px;padding:3px 10px;border:1.5px solid var(--ink);border-radius:20px;background:#fff8}
+.pill.live{border-color:var(--red);color:var(--red)}
+.pill.live::before{content:"● ";animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.dots{display:flex;gap:6px;padding:0 20px 10px;overflow-x:auto}
+.dot{flex:none;font-family:"Courier Prime";font-size:11px;padding:3px 8px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.dot.on{background:var(--red);color:#fff;border-color:var(--red)}
+body.aud .dots{display:none}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 110px}
+.stage{display:none;animation:in .35s ease}.stage.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:13px;color:var(--red);font-weight:600;letter-spacing:.15em;margin-bottom:6px}
+h1{font-weight:900;font-size:clamp(26px,4.2vw,50px);line-height:1.25;margin-bottom:8px}
+h1 .hl{background:var(--red);color:#fff;padding:0 .18em;display:inline-block;transform:rotate(-2deg)}
+.lead{font-size:clamp(15px,1.7vw,19px);color:#3c3833;line-height:1.8;margin-bottom:20px;max-width:900px}
+.hr{border-top:1px dashed var(--line);margin:18px 0}
+.card{border:1.5px solid var(--red);background:rgba(255,255,255,.35);padding:18px;position:relative}
+.card.dark{border-color:var(--ink)}
+.tag{display:inline-block;background:var(--red);color:#fff;font-weight:600;padding:3px 10px;font-size:14px;margin-bottom:10px}
+.tag.dark{background:var(--ink)}
+.stamp{display:inline-block;border:2.5px solid var(--red);color:var(--red);font-weight:900;padding:4px 14px;transform:rotate(-4deg);font-size:20px;letter-spacing:.1em;background:rgba(255,255,255,.5)}
+.stamp.ok{border-color:var(--ok);color:var(--ok)}.stamp.ink{border-color:var(--ink);color:var(--ink)}
+.stamp.pop{animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:rotate(-4deg) scale(2.2);opacity:0}to{transform:rotate(-4deg) scale(1);opacity:1}}
+button.btn{font-family:inherit;font-size:16px;font-weight:600;padding:10px 16px;border:1.5px solid var(--ink);background:#fff8;color:var(--ink);cursor:pointer;transition:.15s}
+button.btn:hover{background:var(--ink);color:#fff}
+button.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+button.btn.sel{background:var(--ink);color:#fff}
+button.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.note{font-size:14px;color:var(--mute);margin-top:12px;line-height:1.7}
+.result{min-height:40px;margin-top:14px;font-size:18px;line-height:1.8}
+.foot{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px;background:rgba(239,233,223,.96);border-top:1px dashed var(--line);z-index:20}
+.foot .mono{font-size:12px;color:var(--mute)}
+body.aud .foot .nav{display:none}
+.follow{display:none;font-size:14px;color:var(--mute)}
+body.aud .follow{display:block}
+/* ---- 模式切換：play=手機作答區；live=投影統計區 ---- */
+.live{display:none}
+body.host .live{display:block}
+body.host .play{display:none}
+body.host.demo .play{display:block;border-top:2px dashed var(--red);margin-top:22px;padding-top:16px}
+.hostonly{display:none}body.host .hostonly{display:inline-flex}
+/* live panel */
+.livebox{border:2px solid var(--ink);background:#fffc;padding:20px 22px}
+.livehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.livehead .t{font-weight:900;font-size:22px}
+.cnt{font-family:"Courier Prime";font-size:15px;color:var(--red)}
+.lb{display:grid;gap:10px}
+.lb .r{display:grid;grid-template-columns:minmax(140px,260px) 1fr 60px;align-items:center;gap:12px;font-size:clamp(15px,1.6vw,21px);font-weight:600}
+.lb .t2{height:26px;background:var(--paper2);position:relative}
+.lb .f{position:absolute;inset:0 auto 0 0;background:var(--red);transition:width .5s}
+.lb .r.good .f{background:var(--ok)}
+.lb .r.dim{opacity:.45}
+.lb .n{font-family:"Courier Prime";font-weight:700;text-align:right;font-size:22px}
+.bignum{font-family:"Courier Prime";font-weight:700;font-size:clamp(48px,7vw,96px);color:var(--red);line-height:1}
+/* poll (phone) */
+.poll{display:grid;gap:10px;max-width:760px}
+.opt{border:1.5px solid var(--ink);padding:14px 16px;background:#fff8;font-size:18px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit;color:var(--ink)}
+.opt.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.switch{display:flex;align-items:center;gap:14px;cursor:pointer;user-select:none;font-size:18px;font-weight:600}
+.sw{width:66px;height:34px;border:2px solid var(--ink);border-radius:20px;position:relative;background:#fff6;transition:.2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--ink);transition:.2s}
+.switch.on .sw{background:var(--red);border-color:var(--red)}
+.switch.on .sw::after{left:35px;background:#fff}
+.switch.lock{cursor:default;opacity:.8}
+.pool{display:flex;gap:10px;flex-wrap:wrap;min-height:50px;margin-bottom:14px}
+.chip{border:1.5px dashed var(--ink);padding:8px 12px;background:#fff;cursor:pointer;font-weight:600;font-size:15px}
+.chip.pick{background:var(--ink);color:#fff;border-style:solid}
+.chip.right{border:1.5px solid var(--ok);color:var(--ok);background:#eef5ef;cursor:default}
+.chip.wrong{animation:shake .4s;border-color:var(--red);color:var(--red)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.quad{display:grid;grid-template-columns:34px 1fr 1fr;grid-template-rows:34px 1fr 1fr;gap:6px}
+.quad .ax{display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--red);font-size:14px}
+.quad .axv{writing-mode:vertical-rl}
+.zone{border:1.5px solid var(--red);min-height:110px;padding:8px;background:rgba(255,255,255,.3);cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.zone small{color:var(--mute);font-size:12px}
+.photo{position:relative;aspect-ratio:4/5;max-width:360px;background:#2a2622;border:10px solid #f7f2ea;box-shadow:0 6px 18px #0003}
+.hot{position:absolute;width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;border:3px solid #fff;font-size:18px;animation:pulse 1.6s infinite}
+.hot.seen{animation:none;background:var(--ink)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #c2552f99}100%{box-shadow:0 0 0 16px #c2552f00}}
+.list li{list-style:none;padding:8px 0;border-bottom:1px dotted var(--line);font-size:17px;opacity:.25;transition:.3s}
+.list li.show{opacity:1}.list li b{color:var(--red);margin-right:8px}
+.garden{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:460px;aspect-ratio:1.6/1;border:2px solid var(--ok);border-radius:50%;padding:20px 28px;background:#e5e3c8;overflow:hidden;touch-action:none}
+.cell{border-radius:50%;cursor:pointer;transition:background .5s,transform .5s;background:#cfcaa8}
+.palette{display:flex;gap:10px;margin:10px 0}
+.pal{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+.pal.sel{border-color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--red);height:34px}
+.who{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.who .card{transition:.3s;opacity:.35}
+.who .card.win{opacity:1;background:#fff;box-shadow:4px 4px 0 var(--red)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.checks{grid-template-columns:1fr}}
+.ck{border:1.5px solid var(--ink);padding:12px 14px;cursor:pointer;font-size:16px;font-weight:600;background:#fff6;display:flex;gap:10px;align-items:center}
+.ck .box{width:22px;height:22px;border:2px solid var(--ink);flex:none;display:flex;align-items:center;justify-content:center;font-weight:900}
+.ck.on{background:var(--ink);color:#fff}.ck.on .box{border-color:#fff}
+textarea,input[type=text]{font-family:inherit;font-size:17px;width:100%;padding:12px;border:1.5px solid var(--ink);background:#fff;resize:vertical}
+.sheeps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.sheeps.wall{grid-template-columns:repeat(6,1fr)}
+@media(max-width:600px){.sheeps{grid-template-columns:repeat(2,1fr)}}
+.sheep{background:#fff;border:1px solid var(--line);position:relative;padding-bottom:4px}
+.sheep svg{display:block;width:100%;aspect-ratio:1}
+.sheep .cap{font-size:12px;color:var(--mute);padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheep .cap b{color:var(--ink)}
+.matrix{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;margin-top:10px}
+.matrix div{border:1px solid var(--line);padding:10px;font-size:15px;background:#fff6}
+.matrix .h{background:var(--ink);color:#fff;font-weight:600;border-color:var(--ink)}
+.matrix .flip{cursor:pointer}
+.matrix .flip .a{display:none;color:var(--red);font-weight:900}
+.matrix .flip.open .a{display:block}.matrix .flip.open .q{display:none}
+.qa{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0;font-size:17px}
+.big{font-family:"Courier Prime";font-weight:700;font-size:64px;color:var(--red);line-height:1}
+.case{border-left:6px solid var(--red);padding:14px 18px;background:#fff8;font-size:clamp(17px,1.9vw,24px);line-height:1.7;margin-bottom:14px}
+.case .loc{font-family:"Courier Prime";font-size:12px;color:var(--mute)}
+.verse{font-size:clamp(20px,2.6vw,28px);line-height:1.9;font-weight:600;padding:20px;border:1.5px dashed var(--red);background:#fff;min-height:120px}
+.verse.blur{filter:blur(12px);user-select:none}
+.timer{font-family:"Courier Prime";font-size:22px;color:var(--red)}
+.cover-title{font-weight:900;font-size:clamp(40px,7.5vw,100px);line-height:1}
+.cover-title .m{background:var(--red);color:#fff;padding:0 .1em;display:inline-block;transform:rotate(-1.5deg)}
+.joinbox{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.qr{background:#fff;padding:12px;border:2px solid var(--ink);display:inline-block}
+.joinurl{font-family:"Courier Prime";font-size:clamp(14px,1.6vw,20px);word-break:break-all}
+.waiting{color:var(--mute);font-size:17px;padding:14px;border:1.5px dashed var(--line);background:#fff6}
+.lboard li{list-style:none;font-size:20px;padding:6px 0;border-bottom:1px dotted var(--line);font-weight:600}
+.lboard li span{font-family:"Courier Prime";color:var(--red);margin-left:10px}
+/* overlays */
+.ov{position:fixed;inset:0;background:rgba(28,26,23,.6);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.ov .card{background:var(--paper);max-width:520px;width:100%;border-width:2px}
+.banner{background:var(--ink);color:#fff;font-size:13px;padding:6px 20px;display:none}
+.banner.on{display:block}
 </style>
 </head>
 <body>
+<header>
+  <div class="banner" id="banner"></div>
+  <div class="bar">
+    <div class="ring"></div>
+    <div class="crumb" id="crumb">讀書報告<b>互動現場</b></div>
+    <span class="pill" id="modePill">單機</span>
+    <span class="pill hostonly" id="onlinePill" style="display:none"></span>
+    <button class="btn hostonly" style="font-size:13px;padding:5px 10px" onclick="showQR()">📱 加入 QR</button>
+    <button class="btn hostonly" style="font-size:13px;padding:5px 10px" onclick="toggleDemo()">✋ 顯示手機畫面</button>
+    <button class="btn hostonly" style="font-size:13px;padding:5px 10px" onclick="clearStage()">清空本站</button>
+    <div class="fileno mono">FILE NO.<span id="fileno">001</span></div>
+  </div>
+  <div class="dots" id="dots"></div>
+</header>
 
-<!-- ============ PROJECTOR ============ -->
-<div id="host" class="hidden">
-  <div id="stage">
-    <div id="slideRoot"></div>
-    <div id="rx"></div>
-    <div id="qrOverlay" class="hidden"></div>
+<main>
+
+<!-- ============ 0 開場 ============ -->
+<section class="stage" data-file="001" data-crumb="開場|先投一票">
+  <div class="kicker mono">EXHIBIT · AUTHORSHIP · 2019</div>
+  <div class="cover-title">AUTHORS AND<br><span class="m">MACHINES</span></div>
+  <p class="lead" style="margin-top:16px">你用 AI 打一句話生出一張圖，<b>這張圖的作者是誰？</b></p>
+  <div class="live">
+    <div class="grid2">
+      <div class="livebox">
+        <div class="livehead"><span class="t">掃描加入，先投一票</span></div>
+        <div class="joinbox"><div class="qr" id="qrInline"></div><div class="joinurl" id="urlInline"></div></div>
+      </div>
+      <div class="livebox">
+        <div class="livehead"><span class="t">即時結果</span><span class="cnt" id="c0"></span></div>
+        <div class="lb" id="lb0"></div>
+      </div>
+    </div>
   </div>
-  <div id="bar">
-    <button id="bPrev" title="上一頁 ←">◀</button>
-    <span class="s" id="bPage">1 / 1</span>
-    <button id="bNext" title="下一頁 →">▶</button>
-    <button id="bReveal" title="揭曉答案 R">揭曉 R</button>
-    <button id="bQR" title="顯示 QR Q">QR Q</button>
-    <button id="bFull" title="全螢幕 F">全螢幕 F</button>
-    <button id="bReset" title="清空所有回答">清空</button>
-    <span class="s" id="bStatus">連線中…</span>
-    <span class="s" id="bPeople">0 人</span>
-    <button id="bHelp">?</button>
+  <div class="play">
+    <div class="poll" id="poll0"></div>
+    <p class="note">可以改票，以最後一次為準。投完等報告人翻頁，你的手機會自動跟著跳。</p>
   </div>
-  <div id="help" class="hidden">
-    <b>操作方式</b><br>
-    → / 空白鍵 / PageDown：下一頁<br>
-    ← / PageUp：上一頁<br>
-    R：揭曉或收回答案<br>
-    Q：放大 QR code（讓晚到的同學加入）<br>
-    F：全螢幕<br>
-    點文字牆上的卡片：隱藏那一則<br>
-    簡報筆的翻頁鍵也能用
+</section>
+
+<!-- ============ 1 構思+執行 ============ -->
+<section class="stage" data-file="003" data-crumb="核心理論|作者的定義">
+  <div class="kicker">STEP 01 · 開關實驗</div>
+  <h1>作者 ＝ <span class="hl">構思</span> ＋ <span class="hl">執行</span></h1>
+  <p class="lead">兩個開關都打開，才是作者。看看這個角色，你覺得他該開哪幾個？</p>
+  <div class="live">
+    <div class="row" id="host1Roles" style="margin-bottom:12px"></div>
+    <div class="livebox">
+      <div class="livehead"><span class="t" id="live1Role">← 先選一個角色</span><span class="cnt" id="c1"></span></div>
+      <div class="lb" id="lb1"></div>
+      <div class="row" style="margin-top:14px"><button class="btn red" onclick="hostSet({reveal1:true})">揭曉判決</button></div>
+      <div class="result" id="live1Res"></div>
+    </div>
   </div>
+  <div class="play">
+    <div class="row solo-only" id="roleBtns" style="margin-bottom:12px"></div>
+    <div class="card dark" style="max-width:760px">
+      <div id="roleDesc" style="font-size:18px;line-height:1.8;margin-bottom:16px"></div>
+      <div style="display:grid;gap:16px">
+        <div class="switch" id="swC" onclick="toggleSw(this)"><div class="sw"></div>構思：腦中有具體的創作計畫</div>
+        <div class="switch" id="swE" onclick="toggleSw(this)"><div class="sw"></div>執行：掌控作品怎麼生出來</div>
+      </div>
+      <div class="row" style="margin-top:18px"><button class="btn red" onclick="sendRole()">送出判決</button></div>
+      <div class="result" id="roleRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 2 四大象限 ============ -->
+<section class="stage" data-file="004" data-crumb="核心理論|四大象限">
+  <div class="kicker">STEP 02 · 分類競賽</div>
+  <h1>四大象限：<span class="hl">誰</span>才算作者？</h1>
+  <p class="lead">在手機上先點卡片、再點格子，最快全部分對的人上榜！</p>
+  <div class="live">
+    <div class="grid2">
+      <div class="livebox"><div class="livehead"><span class="t">🏆 最快完成</span><span class="cnt" id="c2"></span></div><ol class="lboard" id="board2"></ol></div>
+      <div class="livebox"><div class="livehead"><span class="t">「下 prompt 的你」第一次被放到…</span></div><div class="lb" id="lb2"></div>
+        <p class="note">正解：有構思＋沒執行（跟 Kelley 同一格）</p></div>
+    </div>
+  </div>
+  <div class="play">
+    <div class="pool" id="pool"></div>
+    <div class="quad">
+      <div></div><div class="ax">有執行</div><div class="ax">沒執行</div>
+      <div class="ax axv">有構思</div>
+      <div class="zone" data-z="CE" onclick="dropZone(this)"><small>有構思＋有執行</small></div>
+      <div class="zone" data-z="C" onclick="dropZone(this)"><small>有構思＋沒執行</small></div>
+      <div class="ax axv">只有點子</div>
+      <div class="zone" data-z="E" onclick="dropZone(this)"><small>只有點子＋有執行</small></div>
+      <div class="zone" data-z="N" onclick="dropZone(this)"><small>只有點子＋沒執行</small></div>
+    </div>
+    <div class="result" id="quadRes"></div>
+  </div>
+</section>
+
+<!-- ============ 3 Sarony ============ -->
+<section class="stage" data-file="005" data-crumb="四大象限|有構思＋有執行">
+  <div class="kicker">STEP 03 · 找找看 · Burrow-Giles v. Sarony（1884）</div>
+  <h1>誰<span class="hl">掌控畫面</span>最重要</h1>
+  <p class="lead">點照片上的紅點，找出攝影師 Sarony 控制了哪五件事。</p>
+  <div class="live">
+    <div class="livebox"><div class="livehead"><span class="t">大家找到了哪些？</span><span class="cnt" id="c3"></span></div><div class="lb" id="lb3"></div>
+      <div class="result" style="font-size:20px"><b>重點不是誰按快門，而是誰掌控畫面怎麼產生。</b></div></div>
+  </div>
+  <div class="play">
+    <div class="grid2">
+      <div class="photo">
+        <svg viewBox="0 0 200 250" style="width:100%;height:100%">
+          <defs><radialGradient id="lg" cx="25%" cy="20%" r="70%"><stop offset="0" stop-color="#8a7a66"/><stop offset="1" stop-color="#2a2622"/></radialGradient></defs>
+          <rect width="200" height="250" fill="url(#lg)"/>
+          <path d="M0 160 Q60 140 120 170 T200 150 V250 H0Z" fill="#4a3f35"/>
+          <rect x="40" y="150" width="120" height="70" rx="8" fill="#3b322b"/>
+          <circle cx="100" cy="78" r="24" fill="#c9b8a0"/>
+          <path d="M76 70 Q100 40 124 70 Q120 55 100 52 Q80 55 76 70" fill="#2e241d"/>
+          <path d="M60 115 Q100 95 140 115 L150 200 H50Z" fill="#1d1915"/>
+          <path d="M88 140 Q70 160 80 180" stroke="#c9b8a0" stroke-width="8" fill="none" stroke-linecap="round"/>
+          <path d="M60 120 Q30 170 70 210" stroke="#6b5544" stroke-width="10" fill="none" opacity=".7"/>
+        </svg>
+        <div class="hot" style="left:38%;top:58%" onclick="seeHot(this,0)">1</div>
+        <div class="hot" style="left:14%;top:66%" onclick="seeHot(this,1)">2</div>
+        <div class="hot" style="left:12%;top:8%" onclick="seeHot(this,2)">3</div>
+        <div class="hot" style="left:44%;top:24%" onclick="seeHot(this,3)">4</div>
+        <div class="hot" style="left:78%;top:84%" onclick="seeHot(this,4)">5</div>
+      </div>
+      <div>
+        <ul class="list" id="saronyList">
+          <li><b>1 姿勢</b>怎麼坐、手怎麼放</li><li><b>2 服裝</b>布幔與道具</li><li><b>3 光影</b>光從哪裡打</li>
+          <li><b>4 表情</b>引導出神情</li><li><b>5 快門</b>可能是助手按的，不影響！</li>
+        </ul>
+        <div class="result" id="saronyRes"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4 Kelley ============ -->
+<section class="stage" data-file="006" data-crumb="四大象限|有構思＋沒執行">
+  <div class="kicker">STEP 04 · 種花遊戲 · Kelley v. Chicago Park District（2011）</div>
+  <h1>法律<span class="hl">不保障</span>想法</h1>
+  <p class="lead">你是 Kelley：選顏色、在花園裡畫好色塊，再按「交給大自然」，看花會不會照計畫開。</p>
+  <div class="live">
+    <div class="grid2">
+      <div class="livebox" style="text-align:center"><div class="livehead"><span class="t">全班平均：照計畫開花</span><span class="cnt" id="c4"></span></div>
+        <div class="bignum" id="avg4">–</div><p class="note">就像對 AI 下了很詳細的 prompt，卻管不到它怎麼生成。</p></div>
+      <div class="livebox"><div class="livehead"><span class="t">分佈</span></div><div class="lb" id="lb4"></div></div>
+    </div>
+  </div>
+  <div class="play">
+    <div class="grid2">
+      <div>
+        <div class="palette" id="palette"></div>
+        <div class="garden" id="garden"></div>
+        <div class="row" style="margin-top:12px"><button class="btn red" onclick="grow()">🌱 交給大自然</button><button class="btn" onclick="resetGarden()">重新規劃</button></div>
+      </div>
+      <div class="card"><div class="tag">計畫 vs. 結果</div><div class="result" id="gardenRes" style="margin-top:0">規劃至少 5 格，再按「交給大自然」。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5 助手 ============ -->
+<section class="stage" data-file="007" data-crumb="四大象限|只有點子＋有執行">
+  <div class="kicker">STEP 05 · 全班一起拉拉桿</div>
+  <h1>作者是看<span class="hl">誰做創作決定</span></h1>
+  <p class="lead">老師的指示要細到什麼程度，作者才是老師？拉到你覺得的位置。</p>
+  <div class="live">
+    <div class="livebox">
+      <div class="livehead"><span class="t">全班平均位置</span><span class="cnt" id="c5"></span></div>
+      <div style="display:flex;justify-content:space-between;font-weight:600"><span>只給地圖和建議</span><span>細到決定每個細節</span></div>
+      <input type="range" id="avg5" min="0" max="100" value="0" disabled>
+      <div class="lb" id="lb5" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:14px"><div class="switch" id="hostM" onclick="hostSet({machine:!(STATE.machine)})"><div class="sw"></div>把助手換成「機器」（手機同步）</div></div>
+      <div class="result" id="live5Res"></div>
+    </div>
+  </div>
+  <div class="play">
+    <div class="card dark">
+      <div style="display:flex;justify-content:space-between;font-weight:600"><span>只給地圖和建議</span><span>細到決定每個細節</span></div>
+      <input type="range" id="detail" min="0" max="100" value="20" oninput="assist(true)">
+      <div class="switch" id="swM" onclick="if(!ONLINE){toggleSw(this);assist()}" style="margin-top:8px"><div class="sw"></div>把助手換成「機器」</div>
+      <div class="who">
+        <div class="card" id="wT"><div class="tag dark">老師 / 下指令的人</div><div id="wTt"></div></div>
+        <div class="card" id="wA"><div class="tag">助手</div><div id="wAt"></div></div>
+      </div>
+      <div class="result" id="assistRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6 Nottage ============ -->
+<section class="stage" data-file="008" data-crumb="四大象限|只有點子＋沒執行">
+  <div class="kicker">STEP 06 · 勾勾看 · Nottage v. Jackson（1883）</div>
+  <h1>出錢、出器材、出點子，<span class="hl">都不會</span>讓你變成作者</h1>
+  <p class="lead">一張板球選手的照片。勾選「你」做了哪些事，看你能不能變成作者。</p>
+  <div class="live">
+    <div class="livebox"><div class="livehead"><span class="t">大家勾了什麼？</span><span class="cnt" id="c6"></span></div><div class="lb" id="lb6"></div>
+      <div class="result" id="live6Res"></div></div>
+  </div>
+  <div class="play"><div class="checks" id="checks"></div><div class="result" id="nottRes"></div></div>
+</section>
+
+<!-- ============ 7 小王子 ============ -->
+<section class="stage" data-file="010" data-crumb="思想實驗|小王子：畫一隻羊">
+  <div class="kicker">STEP 07 · 作畫機 · 「畫一隻羊給我。」</div>
+  <h1>畫一隻羊：<span class="hl">只給點子</span> vs. 詳細描述</h1>
+  <p class="lead">對作畫機下指令（顏色：白／黑／粉／灰／棕；體型：胖／瘦／小；表情：笑／生氣／睡），你的羊會出現在大螢幕上。<b>同一句話，畫出來一樣嗎？</b></p>
+  <div class="live">
+    <div class="livebox"><div class="livehead"><span class="t">🐑 全班的羊</span><span class="cnt" id="c7"></span></div>
+      <div class="sheeps wall" id="wall7"></div></div>
+    <p style="font-weight:600;margin:16px 0 6px">四種情況，作者是誰？（點格子翻答案）</p>
+    <div class="matrix">
+      <div class="h"></div><div class="h">只給點子</div><div class="h">詳細描述</div>
+      <div class="h">對人（飛行員）</div>
+      <div class="flip" onclick="this.classList.toggle('open')"><span class="q">？</span><span class="a">飛行員是作者</span></div>
+      <div class="flip" onclick="this.classList.toggle('open')"><span class="q">？</span><span class="a">可能是共同作者</span></div>
+      <div class="h">對機器（作畫機）</div>
+      <div class="flip" onclick="this.classList.toggle('open')"><span class="q">？</span><span class="a">沒有作者</span></div>
+      <div class="flip" onclick="this.classList.toggle('open')"><span class="q">？</span><span class="a">仍可能沒有作者</span></div>
+    </div>
+  </div>
+  <div class="play">
+    <div class="row"><input type="text" id="prompt" value="畫一隻羊給我" maxlength="30" style="flex:1;min-width:200px"><button class="btn red" onclick="drawSheep()">生成 ▶</button></div>
+    <div class="sheeps" id="sheeps"></div>
+    <div class="result" id="sheepRes"></div>
+  </div>
+</section>
+
+<!-- ============ 8 兩個候選人 ============ -->
+<section class="stage" data-file="011" data-crumb="核心理論|AI 背後的作者">
+  <div class="kicker">STEP 08 · 判斷流程</div>
+  <h1>AI 背後，只有<span class="hl">兩個人</span>可能是作者</h1>
+  <p class="lead">看這台機器，回答兩個問題：作者是誰？</p>
+  <div class="live">
+    <div class="row" id="host8M" style="margin-bottom:12px"></div>
+    <div class="livebox"><div class="livehead"><span class="t" id="live8M">← 先選一台機器</span><span class="cnt" id="c8"></span></div>
+      <div class="lb" id="lb8"></div>
+      <div class="row" style="margin-top:14px"><button class="btn red" onclick="hostSet({reveal8:true})">揭曉本文的答案</button></div>
+      <div class="result" id="live8Res"></div></div>
+  </div>
+  <div class="play">
+    <div class="row solo-only" id="machines" style="margin-bottom:12px"></div>
+    <div class="card dark">
+      <div id="mName" style="font-size:20px;font-weight:900;margin-bottom:6px"></div>
+      <div class="qa">候選人 1・工程師：成品是不是他早就決定好的？
+        <button class="btn" data-q="1" data-v="1" onclick="ans(this)">是</button><button class="btn" data-q="1" data-v="0" onclick="ans(this)">不是</button></div>
+      <div class="qa">候選人 2・使用者：怎麼做出來，是不是你決定的？
+        <button class="btn" data-q="2" data-v="1" onclick="ans(this)">是</button><button class="btn" data-q="2" data-v="0" onclick="ans(this)">不是</button></div>
+      <div class="result" id="flowRes"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 9 改十次 prompt ============ -->
+<section class="stage" data-file="013" data-crumb="文獻評析|三個問題">
+  <div class="kicker">STEP 09 · 問題 03 · 改十次 prompt，算不算合作？</div>
+  <h1>改了十次，<span class="hl">你是作者</span>嗎？</h1>
+  <p class="lead">本文說：改再多次也不是。北京互聯網法院說：反覆調整、最後挑一張，就是創作。你站哪邊？</p>
+  <div class="live">
+    <div class="livebox"><div class="livehead"><span class="t">你站哪一邊？</span><span class="cnt" id="c9"></span></div><div class="lb" id="lb9"></div>
+      <p class="note" id="rev9"></p></div>
+  </div>
+  <div class="play">
+    <div class="card dark" style="text-align:center;margin-bottom:16px">
+      <div class="mono" style="font-size:13px;color:var(--mute)">先試試看：PROMPT REVISIONS</div>
+      <div class="big" id="revN">0</div>
+      <div id="revLog" class="note" style="min-height:24px"></div>
+      <div class="row" style="justify-content:center;margin-top:10px"><button class="btn" onclick="revise()">✎ 修改 prompt</button><button class="btn red" onclick="pickOne()">✓ 挑一張</button></div>
+      <div class="grid2" style="margin-top:14px;text-align:left">
+        <div class="card"><div class="tag dark">本文（2019）</div><div id="vPaper">…</div></div>
+        <div class="card"><div class="tag">北京互聯網法院（2023）</div><div id="vBJ">…</div></div>
+      </div>
+    </div>
+    <p style="font-weight:600;margin-bottom:10px">投票：你站哪一邊？</p>
+    <div class="poll" id="poll9"></div>
+  </div>
+</section>
+
+<!-- ============ 10 法官是你 ============ -->
+<section class="stage" data-file="015" data-crumb="各國法律|台灣・中國">
+  <div class="kicker">STEP 10 · 你來當法官</div>
+  <h1>這張圖，<span class="hl">受不受保護</span>？</h1>
+  <div class="live">
+    <div class="row" id="host10C" style="margin-bottom:12px"></div>
+    <div id="live10Case"></div>
+    <div class="livebox"><div class="livehead"><span class="t">全班判決</span><span class="cnt" id="c10"></span></div><div class="lb" id="lb10"></div>
+      <div class="row" style="margin-top:14px"><button class="btn red" onclick="hostSet({reveal10:true})">揭曉判決</button></div>
+      <div class="result" id="live10Res"></div></div>
+  </div>
+  <div class="play">
+    <div id="judgeBox"></div>
+    <div class="row"><button class="btn" id="judgeNext" onclick="nextCase()" style="display:none">下一案 ▶</button></div>
+  </div>
+</section>
+
+<!-- ============ 11 GEMA ============ -->
+<section class="stage" data-file="017" data-crumb="案例一|德國 GEMA v. OpenAI">
+  <div class="kicker">STEP 11 · 背誦挑戰 · 慕尼黑第一地方法院（2025-11）</div>
+  <h1>背得出來，<span class="hl">就算複製</span>？</h1>
+  <p class="lead">一段（我們自己寫的）歌詞，你有 <b>10 秒</b> 記住，然後默寫。你是「學會了規律」，還是「把它存起來了」？</p>
+  <div class="live">
+    <div class="grid2">
+      <div class="livebox" style="text-align:center"><div class="livehead"><span class="t">全班平均相似度</span><span class="cnt" id="c11"></span></div><div class="bignum" id="avg11">–</div></div>
+      <div class="livebox"><div class="livehead"><span class="t">分佈</span></div><div class="lb" id="lb11"></div></div>
+    </div>
+    <p class="note" style="font-size:17px">就像考作文把課本整段背下來抄上去，不能說是「自己學會寫的」。（一審判決，OpenAI 還可以上訴。）</p>
+  </div>
+  <div class="play">
+    <div class="row" style="margin-bottom:10px"><button class="btn red" onclick="startMem()">開始背 ▶</button><span class="timer" id="memT"></span></div>
+    <div class="verse blur" id="verse">紙飛機飛過三樓的窗，數學課本壓著一片落葉，我在第七頁寫下你的名字，又用橡皮擦輕輕擦掉。</div>
+    <div id="memIn" style="display:none;margin-top:14px">
+      <textarea id="memText" rows="3" placeholder="憑記憶默寫出來…"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn red" onclick="checkMem()">交卷</button></div>
+    </div>
+    <div class="result" id="memRes"></div>
+  </div>
+</section>
+
+<!-- ============ 12 結尾 ============ -->
+<section class="stage" data-file="END" data-crumb="結尾|再投一次">
+  <div class="kicker">FINAL · 留給大家</div>
+  <h1>聽完之後，<span class="hl">再投一次</span></h1>
+  <p class="lead">同一個問題：你用 AI 打一句話生出一張圖，這張圖的作者是誰？</p>
+  <div class="live">
+    <div class="grid2">
+      <div class="livebox"><div class="livehead"><span class="t">開場</span><span class="cnt" id="c12a"></span></div><div class="lb" id="lb12a"></div></div>
+      <div class="livebox"><div class="livehead"><span class="t">現在</span><span class="cnt" id="c12b"></span></div><div class="lb" id="lb12b"></div></div>
+    </div>
+    <p class="lead" style="margin-top:22px">AI 越來越不像「照指令跑的機器」，<b>「構思＋執行」這把尺還量得準嗎？</b></p>
+  </div>
+  <div class="play"><div class="poll" id="poll12"></div><p class="note">謝謝參與！</p></div>
+</section>
+
+</main>
+
+<div class="foot">
+  <button class="btn nav" onclick="go(cur-1)">◀ 上一站</button>
+  <span class="follow" id="followTxt">📡 跟著報告人翻頁中</span>
+  <span class="mono" id="pos">1 / 13</span>
+  <button class="btn red nav" onclick="go(cur+1)">下一站 ▶</button>
 </div>
 
-<!-- ============ PHONE ============ -->
-<div id="phone" class="hidden">
-  <div class="ph-top"><b>Authors and Machines</b><span class="st" id="pSt"><i></i><span id="pStT">連線中…</span></span></div>
-  <div class="ph-main" id="pMain"></div>
-  <div class="ph-rx" id="pRx">
-    <button data-e="0" aria-label="鼓掌">👏</button>
-    <button data-e="1" aria-label="驚訝">😮</button>
-    <button data-e="2" aria-label="思考">🤔</button>
-    <button data-e="3" aria-label="喜歡">❤️</button>
+<!-- 加入 QR（主持人） -->
+<div class="ov" id="qrOv" onclick="this.classList.remove('on')">
+  <div class="card" style="text-align:center"><div class="tag">掃描加入</div><div class="qr" id="qrBig" style="margin:10px auto"></div><div class="joinurl" id="urlBig"></div><p class="note">點任意處關閉</p></div>
+</div>
+<!-- 暱稱（觀眾） -->
+<div class="ov" id="nameOv">
+  <div class="card"><div class="tag">歡迎加入</div>
+    <p style="font-size:18px;margin-bottom:12px">取個暱稱吧（會出現在排行榜上，可以不填）</p>
+    <input type="text" id="nickIn" maxlength="12" placeholder="例如：小王子">
+    <div class="row" style="margin-top:14px"><button class="btn red" onclick="saveNick()">加入 ▶</button></div>
   </div>
 </div>
 
 <script>
-"use strict";
-/* ---------- shared helpers ---------- */
-const PREFIX = "aamdeck-";
-const EMOJI = ["👏","😮","🤔","❤️"];
-const QCOLORS = ["#2B5A96","#EE7A2B","#3F7A4A","#8E5BA8"];
-const QUADS = ["有構思 ＋ 有執行","有構思 ＋ 沒執行","只有點子 ＋ 有執行","只有點子 ＋ 沒執行"];
-function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
-function load(k){ try{ const s = localStorage.getItem(k); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
-function rid(n){ const a="abcdefghjkmnpqrstuvwxyz23456789"; let s=""; const r=new Uint32Array(n); (crypto||window.msCrypto).getRandomValues(r); for(let i=0;i<n;i++) s+=a[r[i]%a.length]; return s; }
-function el(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
-function joinUrl(code){ return location.origin + location.pathname + "?join=" + code; }
-function qrSvg(text){
-  if (typeof qrcode !== "function") return '<div style="font-size:14px;color:#9B2C2C;padding:20px">QR 元件載入失敗，請改用下方網址</div>';
-  const q = qrcode(0, "M"); q.addData(text); q.make();
-  return q.createSvgTag({cellSize: 8, margin: 2, scalable: true});
+/* ================= 基本工具 ================= */
+const store={get(k,d){try{const v=localStorage.getItem('am_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem('am_'+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+const IS_HOST=params.has('host');
+const ROOM=(params.get('room')||DEFAULT_ROOM).replace(/[^\w-]/g,'').slice(0,40)||'room';
+let CID=store.get('cid',null);if(!CID){CID='c'+Math.random().toString(36).slice(2,10);store.set('cid',CID)}
+let NICK=store.get('nick_'+ROOM,'');
+let ONLINE=false, fb=null, STATE={}, ANS={}, SHEEP=[], ONLINE_N=0;
+const audienceURL=()=>location.origin+location.pathname+'?room='+encodeURIComponent(ROOM);
+
+/* ================= 導覽 ================= */
+const stages=[...document.querySelectorAll('.stage')];let cur=0;
+stages.forEach((s,i)=>{const b=document.createElement('button');b.className='dot';b.textContent=s.dataset.file;b.onclick=()=>go(i);$('dots').appendChild(b)});
+function go(i,fromSync){
+  if(i<0||i>=stages.length)return;
+  if(ONLINE&&!IS_HOST&&!fromSync)return;           // 觀眾不能自己翻
+  cur=i;stages.forEach((s,k)=>s.classList.toggle('on',k===i));
+  [...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===i));
+  const [a,b]=stages[i].dataset.crumb.split('|');
+  $('crumb').innerHTML=esc(a)+'<b>'+esc(b)+'</b>';
+  $('fileno').textContent=stages[i].dataset.file;$('pos').textContent=(i+1)+' / '+stages.length;
+  window.scrollTo({top:0});
+  if(i===2&&!t2start)t2start=Date.now();
+  if(ONLINE&&IS_HOST&&!fromSync)fb.update(R('state'),{stage:i});
+  renderLive();
+}
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+  if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+});
+
+/* ================= Firebase ================= */
+const R=p=>fb.ref(fb.db,`rooms/${ROOM}/${p}`);
+function submit(key,val){ if(ONLINE) fb.set(R(`ans/${key}/${CID}`),val).catch(()=>{}); }
+function hostSet(patch){ if(!ONLINE){return} fb.update(R('state'),patch); }
+async function initFB(){
+  if(!FIREBASE_CONFIG.apiKey||!FIREBASE_CONFIG.databaseURL)return false;
+  try{
+    const V='10.12.2';
+    const A=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+    const D=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+    const app=A.initializeApp(FIREBASE_CONFIG);
+    fb={...D,db:D.getDatabase(app)};
+    // 在線人數
+    const me=R(`online/${CID}`);
+    D.onValue(D.ref(fb.db,'.info/connected'),s=>{if(s.val()){D.onDisconnect(me).remove();D.set(me,IS_HOST?'host':(NICK||true))}});
+    D.onValue(R('online'),s=>{const v=s.val()||{};ONLINE_N=Object.values(v).filter(x=>x!=='host').length;
+      $('onlinePill').textContent='在線 '+ONLINE_N+' 人';$('onlinePill').style.display=IS_HOST?'inline-flex':'none'});
+    D.onValue(R('state'),s=>{STATE=s.val()||{};
+      if(!IS_HOST&&typeof STATE.stage==='number'&&STATE.stage!==cur)go(STATE.stage,true);
+      applyState();renderLive();});
+    if(IS_HOST){
+      D.onValue(R('ans'),s=>{ANS=s.val()||{};renderLive()});
+      D.onValue(D.query(R('sheep'),D.limitToLast(24)),s=>{const v=s.val()||{};SHEEP=Object.values(v).reverse();renderLive()});
+      // 主持人重新整理後，回到原本那一站
+      D.get(R('state/stage')).then(s=>{if(typeof s.val()==='number')go(s.val(),true)});
+    }
+    return true;
+  }catch(e){console.error(e);$('banner').textContent='⚠ 連不上 Firebase，改用單機版（檢查設定碼和資料庫規則）';$('banner').classList.add('on');return false}
+}
+function clearStage(){
+  if(!ONLINE)return;
+  const keys={0:['p0'],1:['s1'],2:['s2','s2p'],3:['s3'],4:['s4'],5:['s5'],6:['s6'],8:['s8'],9:['p9','s9'],10:['s10_0','s10_1','s10_2','s10_3'],11:['s11'],12:['p12']}[cur]||[];
+  if(cur===7)fb.remove(R('sheep'));
+  keys.forEach(k=>fb.remove(R('ans/'+k)));
+  if(cur===1)hostSet({reveal1:false});if(cur===8)hostSet({reveal8:false});if(cur===10)hostSet({reveal10:false});
+}
+function showQR(){$('qrOv').classList.add('on');drawQR('qrBig',320);$('urlBig').textContent=audienceURL()}
+function drawQR(id,size){const el=$(id);el.innerHTML='';if(window.QRCode)new QRCode(el,{text:audienceURL(),width:size,height:size,colorDark:'#1c1a17',colorLight:'#ffffff'});else el.textContent='(QR 載入失敗)';}
+function toggleDemo(){document.body.classList.toggle('demo')}
+function saveNick(){NICK=$('nickIn').value.trim().slice(0,12);store.set('nick_'+ROOM,NICK);$('nameOv').classList.remove('on');
+  if(ONLINE)fb.set(R(`online/${CID}`),NICK||true);}
+
+/* ================= 統計小工具 ================= */
+const vals=k=>Object.values(ANS[k]||{});
+function bars(el,labels,counts,opt={}){
+  const tot=counts.reduce((a,b)=>a+b,0)||1;el.innerHTML='';
+  labels.forEach((l,i)=>{const r=document.createElement('div');r.className='r'+(opt.good===i?' good':'')+(opt.good!=null&&opt.good!==i&&opt.dim?' dim':'');
+    const a=document.createElement('span');a.textContent=l;
+    const t=document.createElement('div');t.className='t2';const f=document.createElement('div');f.className='f';f.style.width=(counts[i]/tot*100)+'%';t.appendChild(f);
+    const n=document.createElement('span');n.className='n';n.textContent=counts[i];
+    r.append(a,t,n);el.appendChild(r)});
+}
+const countIdx=(arr,n)=>{const c=Array(n).fill(0);arr.forEach(v=>{v=+v;if(v>=0&&v<n)c[v]++});return c};
+const setCnt=(id,n)=>{$(id).textContent=n+' 人作答'};
+
+/* ================= 0 / 9 / 12 投票 ================= */
+const MAIN_OPTS=['下 prompt 的使用者','做 AI 的工程師／公司','AI 自己','沒有作者'];
+const P9_OPTS=['本文：改再多次也不是作者','北京法院：反覆調整＋挑選就是創作','看情況，中間地帶'];
+function makePoll(id,key,opts){
+  const el=$(id);let mine=store.get(`v_${ROOM}_${key}`,-1);
+  opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt'+(mine===i?' sel':'');b.textContent=o;
+    b.onclick=()=>{mine=i;store.set(`v_${ROOM}_${key}`,i);[...el.children].forEach((x,k)=>x.classList.toggle('sel',k===i));submit(key,i)};el.appendChild(b)});
+}
+makePoll('poll0','p0',MAIN_OPTS);makePoll('poll9','p9',P9_OPTS);makePoll('poll12','p12',MAIN_OPTS);
+
+/* ================= 1 構思+執行 ================= */
+function toggleSw(el){el.classList.toggle('on')}
+const roles=[
+  {n:'📷 攝影師 Sarony',d:'安排王爾德的姿勢、服裝、光線、表情，快門交給助手按。',c:1,e:1},
+  {n:'🌸 園藝家 Kelley',d:'每種顏色的野花種哪裡都規劃好，但花怎麼長、何時開，由大自然決定。',c:1,e:0},
+  {n:'🔧 焊工',d:'照 Calder 的草圖把雕塑焊出來，不滿意就重做。',c:0,e:1},
+  {n:'💰 出錢的公司',d:'付錢、派人、提供器材，說「去拍那個板球選手」。',c:0,e:0},
+  {n:'🤖 下 prompt 的你',d:'在 AI 打了一段很詳細的描述，然後按「生成」。',c:1,e:0}];
+const COMBOS=['構思 ON＋執行 ON','構思 ON＋執行 OFF','構思 OFF＋執行 ON','兩個都 OFF'];
+const comboIdx=(c,e)=>c&&e?0:c?1:e?2:3;
+function roleVerdict(r){
+  const why=r.c&&r.e?'兩個都有。':(!r.c&&!r.e?'只有錢和點子，兩個都沒有。':(r.c?'有構思，但生成過程不在他手上。':'有動手，但只是照別人的指示做。'));
+  return (r.c&&r.e?'<span class="stamp ok pop">是作者</span>':'<span class="stamp pop">不是作者</span>')+'<br>'+why;
+}
+let soloRole=null,sent1=null;
+roles.forEach((r,i)=>{
+  const b=document.createElement('button');b.className='btn';b.textContent=r.n;
+  b.onclick=()=>{soloRole=i;[...$('roleBtns').children].forEach(x=>x.classList.toggle('sel',x===b));showRole()};$('roleBtns').appendChild(b);
+  const h=document.createElement('button');h.className='btn';h.textContent=r.n;h.onclick=()=>hostSet({role:i,reveal1:false});$('host1Roles').appendChild(h);
+});
+const curRole=()=>ONLINE?(typeof STATE.role==='number'?STATE.role:null):soloRole;
+let shownRole=-1;
+function showRole(){
+  const ri=curRole();
+  if(ri===shownRole&&ONLINE){update1();return}
+  shownRole=ri;sent1=null;['swC','swE'].forEach(id=>$(id).classList.remove('on'));$('roleRes').innerHTML='';
+  $('roleDesc').innerHTML=ri==null?'<span class="waiting">'+(ONLINE?'等報告人選一個角色…':'← 先選一個角色')+'</span>':'<b>'+esc(roles[ri].n)+'</b><br>'+esc(roles[ri].d);
+  update1();
+}
+function sendRole(){
+  const ri=curRole();if(ri==null){$('roleRes').textContent='還沒有角色喔！';return}
+  const c=+$('swC').classList.contains('on'),e=+$('swE').classList.contains('on');sent1={c,e};
+  if(ONLINE){submit('s1',{r:ri,c,e});$('roleRes').innerHTML='✅ 已送出，等報告人揭曉…';update1()}
+  else $('roleRes').innerHTML=judgeTxt(roles[ri],sent1);
+}
+const judgeTxt=(r,s)=>(s.c===r.c&&s.e===r.e?'✅ 你判斷正確！':'🤔 跟本文不一樣：')+` 正解是構思 ${r.c?'ON':'OFF'}／執行 ${r.e?'ON':'OFF'}<br>`+roleVerdict(r);
+function update1(){const ri=curRole();if(ONLINE&&STATE.reveal1&&ri!=null&&sent1)$('roleRes').innerHTML=judgeTxt(roles[ri],sent1);}
+
+/* ================= 2 四大象限 ================= */
+const cards=[{n:'📷 攝影師 Sarony',z:'CE'},{n:'🌸 Kelley 野花花園',z:'C'},{n:'🔧 Calder 的焊工',z:'E'},{n:'💰 Nottage 出錢的公司',z:'N'},{n:'🤖 下 prompt 的你',z:'C'}];
+const ZONES=['CE','C','E','N'],ZLAB=['有構思＋有執行','有構思＋沒執行','只有點子＋有執行','只有點子＋沒執行'];
+let picked=null,placed=0,t2start=0,promptFirst=null,miss=0;
+cards.forEach((c,i)=>{const d=document.createElement('div');d.className='chip';d.textContent=c.n;d.dataset.i=i;
+  d.onclick=()=>{if(d.classList.contains('right'))return;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('pick'));d.classList.add('pick');picked=d};$('pool').appendChild(d)});
+function dropZone(z){
+  if(!picked)return;const c=cards[picked.dataset.i],el=picked;
+  if(c.n.includes('prompt')&&promptFirst==null){promptFirst=ZONES.indexOf(z.dataset.z);submit('s2p',promptFirst)}
+  if(c.z===z.dataset.z){el.classList.remove('pick');el.classList.add('right');z.appendChild(el);placed++;picked=null;
+    if(c.n.includes('prompt'))$('quadRes').innerHTML='🤖 下 prompt 的你，跟 Kelley 同一格：<b>有構思，但管不到 AI 怎麼生成</b>。';
+    if(placed===cards.length){const t=Math.round((Date.now()-(t2start||Date.now()))/100)/10;
+      $('quadRes').innerHTML+=`<br><span class="stamp ok pop">完成・${t} 秒</span>　只有左上角那格是作者。`;
+      submit('s2',{t,miss,n:(NICK||'觀眾').slice(0,12)})}
+  }else{miss++;el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong')}
 }
 
-/* ---------- illustrations (original drawings) ---------- */
-const SVG = {
-camera:'<svg viewBox="0 0 168 168" aria-hidden="true"><rect x="58" y="38" width="44" height="22" rx="6" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><rect x="20" y="54" width="128" height="88" rx="12" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><circle cx="84" cy="98" r="30" fill="#F6F1E7" stroke="#1B2433" stroke-width="4"/><circle cx="84" cy="98" r="16" fill="#2B5A96"/><circle cx="78" cy="92" r="5" fill="#F6F1E7"/><rect x="118" y="64" width="18" height="12" rx="3" fill="#EE7A2B"/></svg>',
-flowers:'<svg viewBox="0 0 168 168" aria-hidden="true"><circle cx="138" cy="30" r="14" fill="#E8C547"/><path d="M138 6V0M138 60V54M114 30H108M168 30H162M121 13L117 9M159 51L155 47M121 47L117 51M159 9L155 13" stroke="#C9A227" stroke-width="4" stroke-linecap="round"/><path d="M12 148H156" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M40 148V88M84 148V70M126 148V96" stroke="#3F7A4A" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="70" r="10" fill="#EE7A2B"/><circle cx="28" cy="80" r="10" fill="#EE7A2B"/><circle cx="52" cy="80" r="10" fill="#EE7A2B"/><circle cx="33" cy="94" r="10" fill="#EE7A2B"/><circle cx="47" cy="94" r="10" fill="#EE7A2B"/><circle cx="40" cy="84" r="7" fill="#E8C547"/><circle cx="84" cy="52" r="10" fill="#2B5A96"/><circle cx="72" cy="62" r="10" fill="#2B5A96"/><circle cx="96" cy="62" r="10" fill="#2B5A96"/><circle cx="77" cy="76" r="10" fill="#2B5A96"/><circle cx="91" cy="76" r="10" fill="#2B5A96"/><circle cx="84" cy="66" r="7" fill="#E8C547"/><circle cx="126" cy="80" r="9" fill="#A8552A"/><circle cx="115" cy="89" r="9" fill="#A8552A"/><circle cx="137" cy="89" r="9" fill="#A8552A"/><circle cx="120" cy="101" r="9" fill="#A8552A"/><circle cx="132" cy="101" r="9" fill="#A8552A"/><circle cx="126" cy="92" r="6" fill="#E8C547"/></svg>',
-sculpt:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M28 150H140" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M44 150L84 64L124 150Z" fill="#1B2433"/><path d="M84 64Q112 28 148 34" stroke="#1B2433" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="148" cy="34" r="12" fill="#A8552A"/><path d="M84 64Q60 36 26 44" stroke="#1B2433" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="26" cy="44" r="9" fill="#2B5A96"/><path d="M58 120L46 112M60 128L44 130M64 114L58 102" stroke="#EE7A2B" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="122" r="5" fill="#E8C547"/></svg>',
-money:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M58 62Q46 40 64 34H100Q118 40 106 62Q140 86 132 128Q128 146 110 146H54Q36 146 32 128Q24 86 58 62Z" fill="#E8C547" stroke="#1B2433" stroke-width="4" stroke-linejoin="round"/><path d="M56 62H108" stroke="#1B2433" stroke-width="4" stroke-linecap="round"/><path d="M82 82V128M94 90Q90 84 82 84Q72 84 72 94Q72 104 82 105Q92 106 92 116Q92 126 82 126Q74 126 70 120" stroke="#1B2433" stroke-width="4" fill="none" stroke-linecap="round"/><ellipse cx="144" cy="144" rx="18" ry="7" fill="#C9A227" stroke="#1B2433" stroke-width="3"/><ellipse cx="144" cy="134" rx="18" ry="7" fill="#C9A227" stroke="#1B2433" stroke-width="3"/><ellipse cx="144" cy="124" rx="18" ry="7" fill="#E8C547" stroke="#1B2433" stroke-width="3"/></svg>',
-court:'<svg viewBox="0 0 168 168" aria-hidden="true"><path d="M84 18L150 52H18Z" fill="#A8552A" stroke="#1B2433" stroke-width="4" stroke-linejoin="round"/><path d="M30 60H138V70H30Z" fill="#1B2433"/><path d="M44 74V128M72 74V128M96 74V128M124 74V128" stroke="#1B2433" stroke-width="10"/><path d="M22 132H146V146H22Z" fill="#1B2433"/></svg>'
-};
+/* ================= 3 Sarony ================= */
+const SAR=['1 姿勢','2 服裝','3 光影','4 表情','5 快門'];const seen=new Set();
+function seeHot(el,i){el.classList.add('seen');seen.add(i);document.querySelectorAll('#saronyList li')[i].classList.add('show');
+  submit('s3',[...seen]);
+  $('saronyRes').innerHTML=seen.size===5?'<span class="stamp ok pop">Sarony 是作者</span><br>被告說照片是相機拍的；最高法院說畫面是 Sarony 想法的呈現。<b>重點不是誰按快門，而是誰掌控畫面怎麼產生。</b>':`找到 ${seen.size} / 5`}
 
-/* ---------- slides ---------- */
-const POLL_AI = ["下指令的使用者","開發 AI 的公司","AI 自己","沒有人，不受保護"];
-const SLIDES = [
- {id:"cover", title:"封面", act:{type:"none"}},
- {id:"start", title:"開場問答", act:{type:"poll", key:"start", q:"用 AI 生成一張圖，它的著作權屬於誰？", opts:POLL_AI}},
- {id:"thesis", title:"一句話看懂", act:{type:"none"}},
- {id:"research", title:"研究內容、目的、結果", act:{type:"none"}},
- {id:"theory", title:"作者的定義：構思＋執行", act:{type:"none"}},
- {id:"v-sarony", title:"案例一：Sarony", act:{type:"poll", key:"sarony", q:"這張王爾德肖像，作者是誰？", opts:["攝影師 Sarony","按快門的助手","相機","被拍的王爾德"], answer:0,
-   note:"有構思＋有執行：Sarony 安排了姿勢、服裝、光線與表情。快門可能是助手按的，照樣是作者。重點不是誰按快門，而是誰掌控畫面。"}},
- {id:"v-kelley", title:"案例二：Kelley", act:{type:"poll", key:"kelley", q:"Kelley 精心規劃的野花花園，受著作權保護嗎？", opts:["受保護，Kelley 是作者","不受保護"], answer:1,
-   note:"有構思＋沒執行：色塊設計得很仔細，但花怎麼長由大自然決定。法院認定只剩想法，法律不保護想法。"}},
- {id:"v-calder", title:"案例三：Calder", act:{type:"poll", key:"calder", q:"Calder 畫草圖、焊工焊出大型雕塑，作者是誰？", opts:["Calder","焊工","兩人共同","鐵工廠老闆"], answer:0,
-   note:"焊工有動手，但樣子由 Calder 決定，焊工只是代工。例外：如果助手自己做創作決定（像動畫案的動畫師），就會變成作者。"}},
- {id:"v-nottage", title:"案例四：Nottage", act:{type:"poll", key:"nottage", q:"公司出錢、出器材，派攝影師去拍板球選手，誰是作者？", opts:["出錢的公司","實際拍攝的攝影師","兩者共同"], answer:1,
-   note:"只有點子＋沒執行：付錢、提供器材、只想出點子、出資派人去拍的人，都不是作者。作者是把東西做出來的「主導心智」。"}},
- {id:"quads", title:"四大象限", act:{type:"none"}},
- {id:"game", title:"換你判斷：四象限分類", act:{type:"quad", key:"game", items:[
-   {t:"自己構圖、自己按快門的手機攝影者", a:0},
-   {t:"在 AI 打了 300 字詳細描述，但管不到它怎麼畫的人", a:1},
-   {t:"照著客戶詳細草圖接案的繪師", a:2},
-   {t:"付費訂閱 AI，只打「畫一隻貓」的人", a:3}]}},
- {id:"sheep", title:"小王子的故事", act:{type:"none"}},
- {id:"prompt", title:"換你當小王子", act:{type:"text", key:"prompt", q:"換你當小王子：寫一句話，描述你要 AI 畫的羊", ph:"例：一隻戴紅色圍巾、在月球上吃草的捲毛小羊"}},
- {id:"v-prompt", title:"你是作者嗎？", act:{type:"poll", key:"youauthor", q:"你寫得這麼詳細，依本文，你是這張 AI 圖的作者嗎？", opts:["是，我是作者","不是，作者是 AI 公司","可能沒有作者"], answer:2,
-   note:"有構思、沒執行：描述再詳細，只要管不到 AI 怎麼畫，依本文都可能沒有作者。兩個人輸入同樣的描述，會得到同樣（或由工程師設定的隨機）的結果。"}},
- {id:"flow", title:"判斷流程", act:{type:"none"}},
- {id:"law", title:"各國法律", act:{type:"none"}},
- {id:"v-gema", title:"猜判決：GEMA v. OpenAI", act:{type:"poll", key:"gema", q:"ChatGPT 能背出歌詞，德國慕尼黑法院（2025-11）判誰贏？", opts:["音樂權利人 GEMA","OpenAI"], answer:0,
-   note:"法院認定歌詞被「記住」在模型裡就構成重製，資料探勘例外不涵蓋，判 OpenAI 停止重製並賠償。"}},
- {id:"v-getty", title:"猜判決：Getty v. Stability AI", act:{type:"poll", key:"getty", q:"Getty 告 Stability AI 拿圖訓練，英國法院（2025-11）在著作權部分判誰贏？", opts:["圖庫 Getty Images","Stability AI"], answer:1,
-   note:"法院認定模型權重不儲存也不重製訓練圖片，不是侵權複製品。Getty 只在商標（浮水印）小勝。"}},
- {id:"end", title:"結尾問答", act:{type:"poll", key:"end", q:"再問一次：用 AI 生成一張圖，它的著作權屬於誰？", opts:POLL_AI, compare:"start"}},
- {id:"discuss", title:"討論", act:{type:"none"}}
-];
+/* ================= 4 Kelley ================= */
+const COLORS=['#d9482b','#e8b931','#5a78c9','#f2f0ea'];let pen=0,painting=false;const plan=Array(50).fill(-1);
+COLORS.forEach((c,i)=>{const p=document.createElement('div');p.className='pal'+(i?'':' sel');p.style.background=c;
+  p.onclick=()=>{pen=i;[...$('palette').children].forEach(x=>x.classList.remove('sel'));p.classList.add('sel')};$('palette').appendChild(p)});
+const garden=$('garden');for(let i=0;i<50;i++){const c=document.createElement('div');c.className='cell';c.dataset.i=i;garden.appendChild(c)}
+function paint(c){if(!c||!c.classList||!c.classList.contains('cell'))return;plan[c.dataset.i]=pen;c.style.background=COLORS[pen];c.style.transform='none'}
+garden.addEventListener('pointerdown',e=>{painting=true;paint(e.target);try{garden.setPointerCapture(e.pointerId)}catch(_){}});
+garden.addEventListener('pointermove',e=>{if(painting)paint(document.elementFromPoint(e.clientX,e.clientY))});
+garden.addEventListener('pointerup',()=>painting=false);
+function grow(){
+  const planned=plan.filter(x=>x>=0).length;if(planned<5){$('gardenRes').textContent='至少先規劃 5 格花再交給大自然吧！';return}
+  let same=0;
+  [...garden.children].forEach((c,i)=>{let r=plan[i];const roll=Math.random();
+    if(roll<.3)r=Math.floor(Math.random()*COLORS.length);else if(roll<.42)r=-1;else if(roll<.55)r=plan[Math.min(49,Math.max(0,i+(Math.random()<.5?-1:1)))];
+    if(r===plan[i]&&plan[i]>=0)same++;
+    setTimeout(()=>{c.style.background=r>=0?COLORS[r]:'#cfcaa8';c.style.transform=`scale(${.6+Math.random()*.6})`},i*25)});
+  const pct=Math.round(same/planned*100);submit('s4',pct);
+  $('gardenRes').innerHTML=`你規劃的 ${planned} 格裡，只有 <b>${pct}%</b> 照計畫開花。<br>花怎麼長由大自然決定，不是你的腦袋。<br><br><span class="stamp pop">只剩想法・不受保護</span>`;
+}
+function resetGarden(){plan.fill(-1);[...garden.children].forEach(c=>{c.style.background='';c.style.transform=''});$('gardenRes').textContent='規劃至少 5 格，再按「交給大自然」。'}
 
-const isPhone = new URLSearchParams(location.search).has("join");
-if (isPhone) phoneMain(); else hostMain();
+/* ================= 5 助手 ================= */
+let t5=null;
+function assistText(v,m){
+  if(m)return{tw:null,t:'機器照指令跑，作者要往機器背後的人找。',a:'機器不會自作主張，是「完美的代筆人」。',res:'🤖 機器永遠不會變成作者。'};
+  if(v>=60)return{tw:true,t:'像 Calder：給草圖、不滿意就要求重做，作品長怎樣由他決定。',a:'像焊工：有動手，但只是照指示做的代工。',res:'指示細到決定作品的樣子 → <b>老師是作者</b>'};
+  return{tw:false,t:'像製作人：只給地圖和建議。',a:'像動畫師：畫面是自己一格一格決定的。',res:'助手自己做創作決定 → <b>從代工變成作者</b>'};
+}
+function assist(send){
+  const v=+$('detail').value,m=ONLINE?!!STATE.machine:$('swM').classList.contains('on');
+  $('swM').classList.toggle('on',m);$('swM').classList.toggle('lock',ONLINE);
+  const x=assistText(v,m);$('wTt').textContent=x.t;$('wAt').textContent=x.a;
+  $('wT').classList.toggle('win',x.tw!==false);$('wA').classList.toggle('win',x.tw===false);$('assistRes').innerHTML=x.res;
+  if(send){clearTimeout(t5);t5=setTimeout(()=>submit('s5',v),250)}
+}
+assist();
 
-/* ===================================================================
-   PROJECTOR
-   =================================================================== */
-function hostMain(){
-  document.getElementById("host").classList.remove("hidden");
-  const saved = load("aam-host") || {};
-  let code = (typeof saved.code === "string" && /^[a-z0-9]{4,8}$/.test(saved.code)) ? saved.code : rid(5);
-  const S = {
-    slide: Number.isInteger(saved.slide) ? Math.min(Math.max(saved.slide,0), SLIDES.length-1) : 0,
-    revealed: saved.revealed || {},
-    votes: saved.votes || {},      // key -> {cid: choice}
-    quad: saved.quad || {},        // cid -> {item: q}
-    texts: saved.texts || [],      // [{id, cid, t, hidden}]
-  };
-  const conns = new Map();         // cid -> conn
-  const rxRate = new Map();
-  let peer = null, retries = 0, status = "連線中…";
-
-  const stage = document.getElementById("stage");
-  const root = document.getElementById("slideRoot");
-  function fit(){
-    const s = Math.min(window.innerWidth/1600, window.innerHeight/900);
-    stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
-  }
-  window.addEventListener("resize", fit); fit();
-
-  let saveT = null;
-  function persist(){ clearTimeout(saveT); saveT = setTimeout(()=>store("aam-host", {code, slide:S.slide, revealed:S.revealed, votes:S.votes, quad:S.quad, texts:S.texts.slice(-200)}), 300); }
-
-  /* ----- networking ----- */
-  function setStatus(t){ status = t; document.getElementById("bStatus").textContent = t; const c=document.querySelector(".conn-st"); if(c) c.textContent=t; }
-  function startPeer(){
-    if (typeof Peer !== "function"){ setStatus("同步元件載入失敗（需要網路）"); return; }
-    try{ peer = new Peer(PREFIX + code, {debug:1}); }catch(e){ setStatus("無法建立連線"); return; }
-    peer.on("open", ()=>{ retries = 0; setStatus("已上線，可加入"); });
-    peer.on("connection", onConn);
-    peer.on("disconnected", ()=>{ setStatus("重新連線中…"); setTimeout(()=>{ try{ if(peer && !peer.destroyed) peer.reconnect(); }catch(e){} }, 1500); });
-    peer.on("error", (e)=>{
-      if (e && e.type === "unavailable-id"){
-        retries++;
-        try{ peer.destroy(); }catch(_){}
-        if (retries <= 3){ setStatus("房間代碼占用中，重試…"); setTimeout(startPeer, 3000); }
-        else { code = rid(5); retries = 0; persist(); render(); startPeer(); }
-      } else if (e && (e.type === "network" || e.type === "server-error" || e.type === "socket-error" || e.type === "socket-closed")){
-        setStatus("網路不穩，重試中…");
-        setTimeout(()=>{ try{ if(peer && !peer.destroyed) peer.reconnect(); }catch(_){} }, 3000);
-      } else { setStatus("連線錯誤：" + (e && e.type || "未知")); }
-    });
-  }
-  function onConn(conn){
-    let cid = null;
-    conn.on("data", (d)=>{
-      if (!d || typeof d !== "object" || typeof d.t !== "string") return;
-      if (d.t === "hello"){
-        if (typeof d.cid !== "string" || !/^[a-z0-9]{6,24}$/.test(d.cid)) return;
-        cid = d.cid; const old = conns.get(cid); if (old && old !== conn){ try{ old.close(); }catch(_){} }
-        conns.set(cid, conn); updatePeople(); sendState(conn); return;
-      }
-      if (!cid) return;
-      handle(d, cid);
-    });
-    conn.on("close", ()=>{ if (cid && conns.get(cid) === conn){ conns.delete(cid); updatePeople(); } });
-    conn.on("error", ()=>{});
-  }
-  function updatePeople(){
-    const n = conns.size;
-    document.getElementById("bPeople").textContent = n + " 人";
-    document.querySelectorAll(".people-n").forEach(e=>e.textContent = n);
-  }
-  function publicState(){
-    const sl = SLIDES[S.slide], a = sl.act, out = {t:"state", n:S.slide+1, total:SLIDES.length, title:sl.title, act:{type:a.type}};
-    if (a.type === "poll"){ out.act.key=a.key; out.act.q=a.q; out.act.opts=a.opts; }
-    if (a.type === "quad"){ out.act.key=a.key; out.act.items=a.items.map(i=>i.t); }
-    if (a.type === "text"){ out.act.key=a.key; out.act.q=a.q; out.act.ph=a.ph; }
-    if (a.key && S.revealed[a.key]){
-      out.revealed = true;
-      if (a.type === "poll"){ out.answer = (a.answer ?? null); out.note = a.note || null; }
-      if (a.type === "quad"){ out.answers = a.items.map(i=>i.a); }
-    }
-    return out;
-  }
-  function sendState(conn){ try{ conn.open && conn.send(publicState()); }catch(_){} }
-  function broadcast(){ const m = publicState(); conns.forEach(c=>{ try{ if(c.open) c.send(m); }catch(_){} }); }
-
-  function handle(d, cid){
-    const a = SLIDES[S.slide].act;
-    if (d.t === "vote"){
-      if (a.type !== "poll" || d.key !== a.key) return;
-      const c = d.choice; if (!Number.isInteger(c) || c < 0 || c >= a.opts.length) return;
-      (S.votes[a.key] = S.votes[a.key] || {})[cid] = c; persist(); live(); return;
-    }
-    if (d.t === "quad"){
-      if (a.type !== "quad") return;
-      const it = d.item, q = d.q;
-      if (!Number.isInteger(it) || it < 0 || it >= a.items.length || !Number.isInteger(q) || q < 0 || q > 3) return;
-      (S.quad[cid] = S.quad[cid] || {})[it] = q; persist(); live(); return;
-    }
-    if (d.t === "text"){
-      if (a.type !== "text" || typeof d.text !== "string") return;
-      const t = d.text.replace(/\s+/g," ").trim().slice(0, 80); if (!t) return;
-      if (S.texts.filter(x=>x.cid===cid).length >= 3) return;
-      S.texts.push({id: rid(8), cid, t, hidden:false}); persist(); live(); return;
-    }
-    if (d.t === "react"){
-      const e = d.e; if (!Number.isInteger(e) || e < 0 || e > 3) return;
-      const now = Date.now(), arr = (rxRate.get(cid) || []).filter(x=>now-x<2000);
-      if (arr.length >= 6) return; arr.push(now); rxRate.set(cid, arr);
-      flyEmoji(EMOJI[e]);
-    }
-  }
-  function flyEmoji(ch){
-    const rx = document.getElementById("rx"), f = el("div","fly",ch);
-    f.style.left = (60 + Math.random()*1480) + "px";
-    f.style.animationDuration = (2.6 + Math.random()*1.2) + "s";
-    rx.appendChild(f); setTimeout(()=>f.remove(), 4200);
-    while (rx.children.length > 40) rx.firstChild.remove();
-  }
-
-  /* ----- rendering ----- */
-  function miniQR(){
-    return '<div class="mini-qr"><div class="q">' + qrSvg(joinUrl(code)) + '</div><p>掃描加入<br><b>' + code.toUpperCase() + '</b><br><span class="live-dot"></span><span class="people-n">' + conns.size + '</span> 人在線</p></div>';
-  }
-  function joinBox(){
-    const fileWarn = location.protocol === "file:" ? '<div class="warn">現在是本機開啟（file://），手機掃不到。請把 index.html 放到網路上（例如 GitHub Pages）再開啟。</div>' : '';
-    return '<div class="join-box"><div class="q">' + qrSvg(joinUrl(code)) + '</div><p>拿出手機，掃描加入互動</p><div class="code">' + code.toUpperCase() + '</div><p class="cnt"><span class="people-n">' + conns.size + '</span> 人已加入</p><p class="url-hint"></p><p class="url-hint conn-st">' + status + '</p>' + fileWarn + '</div>';
-  }
-  function head(eyebrow, title){ return '<div class="topline"><i></i><b></b></div>' + (eyebrow ? '<p class="eyebrow">' + eyebrow + '</p>' : '') + '<h2>' + title + '</h2>'; }
-  function pollFrame(eyebrow, title, illus){
-    return head(eyebrow, title) + '<div class="poll"><div class="left">' + (illus ? '<div class="illus">' + illus + '</div>' : '') + '<p class="votes-n"><span class="live-dot"></span>已作答 <b class="vn">0</b> 人・手機上作答</p><div class="rv"></div></div><div class="right bars"></div></div>';
-  }
-  const R = {
-    cover: ()=> '<div class="cover"><div class="l"><div class="topline" style="width:520px"><i></i><b></b></div><p class="eyebrow">論文導讀｜Berkeley Technology Law Journal, Vol. 34 (2019)</p><h1>Authors<br>and Machines</h1><p class="sub">AI 生出來的作品，<em style="font-style:normal;color:var(--orange)">作者</em>是誰？</p><p class="by">Jane C. Ginsburg &amp; Luke Ali Budiardjo<br>報告人：廖冠皓</p></div>' + joinBox() + '</div>',
-    start: ()=> pollFrame("開場問答・先憑直覺", "用 AI 生成一張圖，<em>著作權</em>屬於誰？", null),
-    thesis: ()=> '<div style="display:flex;flex-direction:column;justify-content:center;height:100%">' + '<p class="eyebrow">一句話看懂這篇</p><h2 style="font-size:80px;line-height:1.25">「電腦能不能當作者？」<br>是<em>問錯了問題</em>。</h2><p class="lead" style="font-size:32px">該問的是：設計機器的人、使用機器的人，誰<b>同時</b>完成了「構思」與「執行」？<br>兩邊都沒有，這個產出就<b>沒有作者</b>，不受著作權保護。</p></div>',
-    research: ()=> head("研究內容・目的・結果", "從舊案例找出「作者」的定義，再套到 <em>AI</em>") + '<div class="row" style="flex:1"><div class="card" style="flex:1"><p class="tag">研究內容</p><h3>回頭看舊案例</h3><p>攝影、代筆人、猴子自拍、野花花園、電玩、共同著作，歸納法院怎麼判斷作者，再套到機器上。</p></div><div class="card" style="flex:1"><p class="tag">研究目的</p><h3>三個問題</h3><p>作者是什麼？用機器創作時誰是作者？沒有作者的東西需要新保護嗎？</p></div><div class="card" style="flex:1;background:var(--blue-bg)"><p class="tag blue">研究結果</p><h3>四種歸屬</h3><p>普通工具→使用者；完全生成型→設計者；即時合作→共同作者；都不是→<b>沒有作者</b>。</p></div></div>',
-    theory: ()=> head("核心理論", "<em>作者</em>的定義　<em>構思 ＋ 執行</em>") + '<div class="row" style="flex:1;align-items:stretch"><div class="card" style="flex:1"><h3>構思 Conception</h3><p>腦中有具體的創作計畫，不只是「我想要一隻羊」，而是顏色、體型、表情。可以邊做邊改，也可以是一套設計好的程序。</p></div><div class="card" style="flex:1"><h3>執行 Execution</h3><p>讓作品真正生出來，或掌控它怎麼生出來。不必親手做，可以交給助手、相機、機器，但過程要在你的控制下。</p></div></div><p class="lead" style="margin-top:28px">接下來四個案例，<b>先用手機猜</b>，再揭曉答案。</p>',
-    "v-sarony": ()=> pollFrame("案例一｜Burrow-Giles v. Sarony（美國最高法院，1884）", "攝影師安排一切，<em>快門</em>卻是助手按的", SVG.camera),
-    "v-kelley": ()=> pollFrame("案例二｜Kelley v. Chicago Park District（第七巡迴上訴法院）", "規劃好每種花的位置，<em>大自然</em>負責長", SVG.flowers),
-    "v-calder": ()=> pollFrame("案例三｜作者與代筆人", "Calder 給草圖，<em>焊工</em>焊出雕塑", SVG.sculpt),
-    "v-nottage": ()=> pollFrame("案例四｜Nottage v. Jackson（英國，1883）", "出錢、出器材、<em>出點子</em>的公司", SVG.money),
-    quads: ()=> head("整理", "四大象限") + '<div class="g2"><div class="card yes">' + SVG.camera + '<div><p class="tag blue">有構思 ＋ 有執行</p><h3>攝影師 Sarony</h3><p>安排姿勢、服裝、光線與表情。快門可能是助手按的，照樣是作者。</p></div></div><div class="card">' + SVG.flowers + '<div><p class="tag">有構思 ＋ 沒執行</p><h3>Kelley 的野花花園</h3><p>色塊設計得很仔細，但花怎麼長由大自然決定。只剩想法，不受保護。</p></div></div><div class="card">' + SVG.sculpt + '<div><p class="tag">只有點子 ＋ 有執行</p><h3>照指示做事的焊工</h3><p>雕塑由焊工焊出，但樣子由 Calder 決定，焊工只是代工。</p></div></div><div class="card">' + SVG.money + '<div><p class="tag">只有點子 ＋ 沒執行</p><h3>出錢、出器材的人</h3><p>付錢、提供器材、只想出點子的人，都不是作者。</p></div></div></div>',
-    game: ()=> head("換你判斷・手機分類", "這四個人，各落在<em>哪一格</em>？") + '<div class="quad-wrap"><div class="quad">' + QUADS.map((q,i)=>'<div class="qd" data-q="'+i+'"><h4>'+q+'</h4><div class="chips"></div></div>').join("") + '</div><div class="legend"></div></div>',
-    sheep: ()=> head("貫穿全文的比喻", "《小王子》：「畫一隻羊給我！」") + '<div class="sheep"><div></div><div class="hd">只給點子</div><div class="hd">詳細描述</div><div class="rh"><b>對人</b><span>飛行員來畫</span></div><div class="c y"><p>小王子只說：「畫一隻羊給我。」</p><p>羊長怎樣，全由飛行員決定</p><p class="r">飛行員是作者</p></div><div class="c y"><p>小王子講清楚毛色、體型、表情，兩人來回修改</p><p>兩人一起決定羊的樣子</p><p class="r">可能是共同作者</p></div><div class="rh"><b>對機器</b><span>作畫機來畫</span></div><div class="c n"><p>對作畫機說：「畫一隻羊給我。」</p><p>機器不能當作者，工程師也料不到你要畫羊</p><p class="r">沒有作者</p></div><div class="c n"><p>描述得很詳細，但機器怎麼畫你管不到</p><p>有構思、沒執行：同樣的指令就得到同樣的圖</p><p class="r">仍可能沒有作者</p></div></div>',
-    prompt: ()=> head("互動實驗・手機輸入", "換你當小王子：描述你要的<em>羊</em>") + '<p class="votes-n" style="margin:-12px 0 16px"><span class="live-dot"></span>已收到 <b class="vn">0</b> 則・點一下卡片可隱藏</p><div class="wall"></div>',
-    "v-prompt": ()=> pollFrame("回到本文", "寫得這麼詳細，<em>你</em>是作者嗎？", null),
-    flow: ()=> head("判斷流程", "三個問題，找出 AI 產出的<em>作者</em>") + '<div class="flow"><div class="st"><div class="qq"><small>問題 1｜構思</small>設計者有可能預見使用者會怎麼完成作品嗎？</div><div class="yes">是 ↓</div><div class="out">完全生成型 → 設計者是作者<span>AARON 自動作畫機、早期電玩</span></div></div><div class="ar"><i>→</i>否</div><div class="st"><div class="qq"><small>問題 2｜執行</small>使用者有控制機器「怎麼做」嗎？</div><div class="yes">是 ↓</div><div class="out">普通工具 → 使用者是作者<span>相機、Word、Minecraft</span></div></div><div class="ar"><i>→</i>否</div><div class="st"><div class="qq"><small>問題 3｜合作</small>雙方有針對這件作品即時合作嗎？</div><div class="yes">是 ↓</div><div class="out">共同著作 → 共同作者<span>工程師陪編輯處理特定稿件</span></div></div><div class="ar"><i>→</i>否</div><div class="end"><b>無作者</b><p>不受著作權保護</p><p>機器翻譯、AI Duet 伴奏、Pandora 清單</p></div></div>',
-    law: ()=> head("各國法律・資料截至 2026 年 12 月", "五個地區，對 AI 產出的<em>態度</em>") + '<table class="law"><tr><th style="width:9%">地區</th><th style="width:33%">AI 產出能不能有著作權？</th><th style="width:30%">核心法源</th><th>指標案例</th></tr><tr><td>美國</td><td>純 AI 不行，要有人類創作</td><td>著作權法 §102(a)、版權局 AI 報告（2025）</td><td>Thaler v. Perlmutter（2025–26）</td></tr><tr><td>英國</td><td>有「電腦生成作品」條款，政府打算廢除</td><td>CDPA 1988 §9(3)</td><td>Getty v. Stability AI（2025）</td></tr><tr><td>歐盟</td><td>須是作者自己的智慧創作；重點在訓練透明</td><td>DSM 指令第 4 條、AI 法第 53 條</td><td>GEMA v. OpenAI（德國，2025）</td></tr><tr><td>台灣</td><td>純 AI 不行，看誰能「實質控制」AI</td><td>著作權法第 3 條、智慧局指引 1.0（2026）</td><td>以智慧局見解為主</td></tr><tr><td>中國</td><td>較開放：人投入夠多，AI 圖也能受保護</td><td>著作權法第 3 條、AI 內容標識辦法（2025）</td><td>北京 AI 文生圖案（2023）</td></tr></table><p class="lead" style="margin-top:20px;font-size:24px">接下來兩個真實判決，<b>先猜誰贏</b>。</p>',
-    "v-gema": ()=> pollFrame("猜判決・德國慕尼黑第一地方法院（2025-11-11）", "GEMA v. <em>OpenAI</em>", SVG.court),
-    "v-getty": ()=> pollFrame("猜判決・英國高等法院（2025-11-04）", "Getty Images v. <em>Stability AI</em>", SVG.court),
-    end: ()=> head("結尾問答・再問一次", "聽完之後，你的答案<em>變了嗎</em>？") + '<p class="votes-n" style="margin:-12px 0 16px"><span class="live-dot"></span>現在已作答 <b class="vn">0</b> 人</p><div class="cmp"><div class="col"><h4>開場時</h4><div class="bars-a"></div></div><div class="col"><h4>現在</h4><div class="bars-b"></div></div></div>',
-    discuss: ()=> '<div class="topline"><i></i><b></b></div><p class="eyebrow">討論</p><h2>留給大家的三個問題</h2><ol class="disc"><li>你在 Midjourney 改了十次 prompt，你是作者嗎？依本文、依北京法院，答案各是什麼？</li><li>沉浸式劇場、密室逃脫裡，觀眾的選擇改變了演出，觀眾算作者嗎？比較像小精靈，還是 Minecraft？</li><li>「沒有作者」的 AI 內容越來越多，需要立新權利保護嗎？</li></ol><p class="lead" style="margin-top:auto">謝謝聆聽！想說什麼，用手機按表情回饋 👏😮🤔❤️</p>'
-  };
-
-  function render(){
-    const sl = SLIDES[S.slide];
-    root.innerHTML = '<div class="slide">' + R[sl.id]() + '</div>' + (sl.id === "cover" ? '' : miniQR()) + '<div class="pn">' + (S.slide+1) + ' / ' + SLIDES.length + '</div>';
-    const hint = root.querySelector(".join-box .url-hint"); if (hint) hint.textContent = joinUrl(code);
-    document.getElementById("bPage").textContent = (S.slide+1) + " / " + SLIDES.length;
-    const a = sl.act;
-    document.getElementById("bReveal").disabled = !(a.key && (a.answer != null || a.type === "quad"));
-    live(); broadcast(); persist();
-    if (!document.getElementById("qrOverlay").classList.contains("hidden")) showQR(true);
-  }
-  function tally(key, n){ const c = new Array(n).fill(0), v = S.votes[key] || {}; for (const k in v){ const x=v[k]; if (x>=0 && x<n) c[x]++; } return c; }
-  function bars(container, opts, counts, answer, revealed){
-    container.textContent = "";
-    const tot = counts.reduce((a,b)=>a+b,0);
-    opts.forEach((o,i)=>{
-      const b = el("div","bar" + (revealed && answer===i ? " correct" : "")), f = el("div","fill");
-      f.style.width = (tot ? Math.round(counts[i]*100/tot) : 0) + "%";
-      b.appendChild(f); b.appendChild(el("div","lab",o));
-      b.appendChild(el("div","num", counts[i] + " 票" + (tot ? "・" + Math.round(counts[i]*100/tot) + "%" : "")));
-      container.appendChild(b);
-    });
-  }
-  function live(){
-    const sl = SLIDES[S.slide], a = sl.act;
-    if (a.type === "poll"){
-      const counts = tally(a.key, a.opts.length), tot = counts.reduce((x,y)=>x+y,0);
-      const vn = root.querySelector(".vn"); if (vn) vn.textContent = tot;
-      if (a.compare){
-        bars(root.querySelector(".bars-a"), a.opts, tally(a.compare, a.opts.length), null, false);
-        bars(root.querySelector(".bars-b"), a.opts, counts, null, false);
-        return;
-      }
-      const rev = !!S.revealed[a.key];
-      bars(root.querySelector(".bars"), a.opts, counts, a.answer, rev);
-      const rv = root.querySelector(".rv"); rv.textContent = "";
-      if (rev && a.note){ const box = el("div","reveal"); box.appendChild(el("b",null,"揭曉｜")); box.appendChild(document.createTextNode(a.note)); rv.appendChild(box); }
-      else if (a.answer != null){ rv.appendChild(el("p","votes-n","大家作答後，按 R 揭曉答案")); }
-    }
-    if (a.type === "quad"){
-      const rev = !!S.revealed[a.key];
-      const cnt = a.items.map(()=>[0,0,0,0]); let people = 0;
-      for (const c in S.quad){ const m = S.quad[c]; let any=false; for (const it in m){ const i=+it, q=m[it]; if (cnt[i] && q>=0 && q<4){ cnt[i][q]++; any=true; } } if(any) people++; }
-      root.querySelectorAll(".qd").forEach((box)=>{
-        const q = +box.dataset.q, chips = box.querySelector(".chips"); chips.textContent = "";
-        
-        a.items.forEach((it,i)=>{
-          const n = cnt[i][q]; if (!n && !(rev && it.a===q)) return;
-          const ch = el("span","chip" + (rev && it.a===q ? " ok" : "")), k = el("span","k",String.fromCharCode(65+i));
-          k.style.background = QCOLORS[i]; ch.appendChild(k); ch.appendChild(document.createTextNode(n + " 人"));
-          ch.style.transform = "scale(" + (1 + Math.min(n,30)/40) + ")"; ch.style.transformOrigin = "left center"; ch.style.margin = "0 " + (Math.min(n,30)*1.5) + "px 0 0";
-          chips.appendChild(ch);
-        });
-      });
-      const lg = root.querySelector(".legend"); lg.textContent = "";
-      const pn = el("p","votes-n"); pn.appendChild(el("span","live-dot")); pn.appendChild(document.createTextNode("已作答 " + people + " 人" + (rev ? "・已揭曉" : "・按 R 揭曉"))); lg.appendChild(pn);
-      a.items.forEach((it,i)=>{
-        const row = el("div","it"), k = el("span","k",String.fromCharCode(65+i)); k.style.background = QCOLORS[i];
-        const p = el("p",null,it.t); if (rev) p.appendChild(el("small",null,"→ " + QUADS[it.a]));
-        row.appendChild(k); row.appendChild(p); lg.appendChild(row);
-      });
-    }
-    if (a.type === "text"){
-      const wall = root.querySelector(".wall"); if (!wall) return;
-      const vis = S.texts.filter(x=>!x.hidden);
-      root.querySelector(".vn").textContent = vis.length;
-      wall.textContent = "";
-      if (!vis.length){ wall.appendChild(el("p","empty","等待大家從手機送出描述…")); return; }
-      vis.slice(-30).forEach(x=>{ const c = el("div","wcard",x.t); c.title="點一下隱藏"; c.addEventListener("click",()=>{ x.hidden=true; persist(); live(); }); wall.appendChild(c); });
-    }
-  }
-
-  function go(n){ n = Math.max(0, Math.min(SLIDES.length-1, n)); if (n === S.slide) return; S.slide = n; render(); }
-  function toggleReveal(){ const a = SLIDES[S.slide].act; if (!a.key || !(a.answer != null || a.type === "quad")) return; S.revealed[a.key] = !S.revealed[a.key]; persist(); live(); broadcast(); }
-  function showQR(force){
-    const ov = document.getElementById("qrOverlay");
-    if (!force && !ov.classList.contains("hidden")){ ov.classList.add("hidden"); return; }
-    ov.innerHTML = joinBox(); const h = ov.querySelector(".url-hint"); if (h) h.textContent = joinUrl(code);
-    ov.classList.remove("hidden");
-  }
-  document.getElementById("qrOverlay").addEventListener("click", ()=>document.getElementById("qrOverlay").classList.add("hidden"));
-  document.getElementById("bPrev").onclick = ()=>go(S.slide-1);
-  document.getElementById("bNext").onclick = ()=>go(S.slide+1);
-  document.getElementById("bReveal").onclick = toggleReveal;
-  document.getElementById("bQR").onclick = ()=>showQR(false);
-  document.getElementById("bFull").onclick = fullscreen;
-  document.getElementById("bHelp").onclick = ()=>document.getElementById("help").classList.toggle("hidden");
-  document.getElementById("bReset").onclick = ()=>{
-    if (!confirm("確定清空所有投票、分類和文字牆嗎？（房間代碼不變）")) return;
-    S.votes = {}; S.quad = {}; S.texts = []; S.revealed = {}; persist(); render();
-  };
-  function fullscreen(){ const d=document.documentElement; if (!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); } else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); } }
-  document.addEventListener("keydown",(e)=>{
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
-    const k = e.key;
-    if (k === "ArrowRight" || k === "PageDown" || k === " " || k === "Enter"){ e.preventDefault(); go(S.slide+1); }
-    else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace"){ e.preventDefault(); go(S.slide-1); }
-    else if (k === "r" || k === "R"){ toggleReveal(); }
-    else if (k === "q" || k === "Q"){ showQR(false); }
-    else if (k === "f" || k === "F"){ fullscreen(); }
-    else if (k === "Escape"){ document.getElementById("qrOverlay").classList.add("hidden"); document.getElementById("help").classList.add("hidden"); }
-    else if (k === "Home"){ go(0); } else if (k === "End"){ go(SLIDES.length-1); }
-  });
-  let idleT = null; const bar = document.getElementById("bar");
-  function wake(){ bar.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(()=>bar.classList.add("idle"), 2500); }
-  document.addEventListener("mousemove", wake); wake();
-
-  render(); persist(); startPeer();
+/* ================= 6 Nottage ================= */
+const acts=[['付錢',0],['提供器材',0],['想出「去拍板球選手」的點子',0],['派員工去現場',0],['決定構圖、光線、選手怎麼站',1],['實際掌鏡、按下快門',1]];
+acts.forEach(([t,k])=>{const d=document.createElement('div');d.className='ck';d.dataset.k=k;d.innerHTML='<div class="box"></div>'+esc(t);
+  d.onclick=()=>{d.classList.toggle('on');d.querySelector('.box').textContent=d.classList.contains('on')?'✓':'';nott()};$('checks').appendChild(d)});
+let t6=null;
+function nott(){
+  const ch=[...$('checks').children],on=ch.filter(x=>x.classList.contains('on'));const key=on.filter(x=>x.dataset.k==='1').length;
+  clearTimeout(t6);t6=setTimeout(()=>submit('s6',{sel:ch.map((x,i)=>x.classList.contains('on')?i:-1).filter(i=>i>=0),author:key===2}),300);
+  const r=$('nottRes');if(!on.length){r.innerHTML='';return}
+  if(key===2)r.innerHTML='<span class="stamp ok pop">你是作者</span><br>你既形成構想、又讓它具體成形，就是 master mind（主導心智）。';
+  else if(key===1)r.innerHTML='<span class="stamp ink pop">差一點</span><br>只做到一半：構思跟執行都要有。';
+  else r.innerHTML=`<span class="stamp pop">不是作者</span><br>你勾了 ${on.length} 項，但錢、器材、點子、派人，加起來還是不會讓你變成作者。<br>🤖 付費訂閱 AI、只說「畫一張板球選手」，就像這家公司。`;
 }
 
-/* ===================================================================
-   PHONE
-   =================================================================== */
-function phoneMain(){
-  document.getElementById("phone").classList.remove("hidden");
-  const main = document.getElementById("pMain");
-  let code = (new URLSearchParams(location.search).get("join") || "").toLowerCase().replace(/[^a-z0-9]/g,"");
-  let cid = load("aam-cid"); if (typeof cid !== "string" || !/^[a-z0-9]{6,24}$/.test(cid)){ cid = rid(12); store("aam-cid", cid); }
-  const mine = load("aam-mine-" + code) || {votes:{}, quad:{}, sent:0};
-  let peer = null, conn = null, state = null, reconT = null, sentThis = 0;
-
-  function setSt(t, ok){ document.getElementById("pStT").textContent = t; document.getElementById("pSt").classList.toggle("ok", !!ok); }
-  function save(){ store("aam-mine-" + code, mine); }
-
-  if (!code){ askCode(); return; }
-  start();
-
-  function askCode(){
-    main.textContent = "";
-    main.appendChild(el("h2",null,"輸入投影上的房間代碼"));
-    const f = el("div","join-form"), inp = el("input"); inp.maxLength = 8; inp.autocapitalize = "off"; inp.placeholder = "例如 K7M2P";
-    const b = el("button","send","加入"); b.onclick = ()=>{ const v = inp.value.toLowerCase().replace(/[^a-z0-9]/g,""); if (v.length>=4) location.search = "?join=" + v; };
-    f.appendChild(inp); f.appendChild(b); main.appendChild(f);
-  }
-  function start(){
-    renderWaiting("正在連到投影…");
-    if (typeof Peer !== "function"){ setSt("載入失敗"); renderWaiting("同步元件載入失敗，請確認網路後重新整理。"); return; }
-    peer = new Peer({debug:1});
-    peer.on("open", connect);
-    peer.on("disconnected", ()=>{ setSt("重新連線中…"); setTimeout(()=>{ try{ if(!peer.destroyed) peer.reconnect(); }catch(_){} }, 1500); });
-    peer.on("error", (e)=>{
-      if (e && e.type === "peer-unavailable"){ setSt("等待投影開啟…"); renderWaiting("找不到這個房間。請確認代碼，或等報告人打開投影頁。"); schedule(3000); }
-      else { setSt("網路不穩，重試中…"); schedule(4000); }
-    });
-  }
-  function schedule(ms){ clearTimeout(reconT); reconT = setTimeout(connect, ms); }
-  function connect(){
-    if (!peer || peer.destroyed) return;
-    if (peer.disconnected){ try{ peer.reconnect(); }catch(_){} schedule(2000); return; }
-    try{ if (conn) conn.close(); }catch(_){}
-    conn = peer.connect(PREFIX + code, {reliable:true});
-    conn.on("open", ()=>{ setSt("已連線", true); conn.send({t:"hello", cid}); });
-    conn.on("data", (d)=>{ if (d && d.t === "state"){ state = d; renderState(); } });
-    conn.on("close", ()=>{ setSt("重新連線中…"); schedule(2000); });
-    conn.on("error", ()=>{ schedule(3000); });
-  }
-  function send(m){ try{ if (conn && conn.open){ conn.send(m); return true; } }catch(_){} return false; }
-
-  function renderWaiting(msg){ main.textContent = ""; main.appendChild(el("h2",null,"Authors and Machines 互動導讀")); main.appendChild(el("p","ph-p",msg)); }
-  function renderState(){
-    const s = state, a = s.act || {}; main.textContent = "";
-    main.appendChild(el("p","ph-sub","第 " + s.n + " / " + s.total + " 頁・" + (s.title || "")));
-    if (a.type === "poll") return renderPoll(a, s);
-    if (a.type === "quad") return renderQuad(a, s);
-    if (a.type === "text") return renderText(a);
-    main.appendChild(el("h2",null,"請看投影 👀"));
-    main.appendChild(el("p","ph-p","這一頁沒有互動。等一下報告人翻到互動頁，你的手機會自動切換。隨時可以按下方表情回饋。"));
-  }
-  function renderPoll(a, s){
-    main.appendChild(el("h2",null,a.q));
-    const my = mine.votes[a.key];
-    (a.opts || []).forEach((o,i)=>{
-      const b = el("button","opt" + (my===i ? " sel" : "") + (s.revealed && s.answer===i ? " right" : ""), o);
-      b.onclick = ()=>{ if (send({t:"vote", key:a.key, choice:i})){ mine.votes[a.key] = i; save(); renderState(); } else setSt("尚未連線"); };
-      main.appendChild(b);
-    });
-    if (my != null) main.appendChild(el("p","ok-msg","已送出！想改答案可以再點一次。"));
-    if (s.revealed && s.note){ const r = el("div","ph-reveal"); r.appendChild(el("b",null,"揭曉｜")); r.appendChild(document.createTextNode(s.note)); main.appendChild(r); }
-  }
-  function renderQuad(a, s){
-    main.appendChild(el("h2",null,"這四個人，各落在哪一格？"));
-    main.appendChild(el("p","ph-p","每個人選一格，投影上會即時顯示大家的分類。"));
-    const my = mine.quad[a.key] || {};
-    (a.items || []).forEach((t,i)=>{
-      const box = el("div","qitem"), p = el("p"), k = el("span","k",String.fromCharCode(65+i)); k.style.background = QCOLORS[i];
-      p.appendChild(k); p.appendChild(document.createTextNode(t)); box.appendChild(p);
-      const g = el("div","qbtns");
-      QUADS.forEach((qn,q)=>{
-        const b = el("button", (my[i]===q ? "sel" : "") + (s.revealed && s.answers && s.answers[i]===q ? " right" : ""), qn);
-        b.onclick = ()=>{ if (send({t:"quad", item:i, q})){ my[i] = q; mine.quad[a.key] = my; save(); renderState(); } else setSt("尚未連線"); };
-        g.appendChild(b);
-      });
-      box.appendChild(g); main.appendChild(box);
-    });
-  }
-  function renderText(a){
-    main.appendChild(el("h2",null,a.q));
-    const ta = el("textarea"); ta.maxLength = 80; ta.placeholder = a.ph || "";
-    const c = el("div","cnt-s","0 / 80");
-    ta.addEventListener("input", ()=>{ c.textContent = ta.value.length + " / 80"; });
-    const left = 3 - (mine.sent || 0);
-    const b = el("button","send", left > 0 ? "送到投影（還能送 " + left + " 則）" : "已送滿 3 則");
-    b.disabled = left <= 0;
-    b.onclick = ()=>{
-      const v = ta.value.replace(/\s+/g," ").trim(); if (!v) return;
-      if (send({t:"text", text:v.slice(0,80)})){ mine.sent = (mine.sent||0) + 1; save(); renderState(); const ok = el("p","ok-msg","已送出，看看投影！"); main.appendChild(ok); }
-      else setSt("尚未連線");
-    };
-    main.appendChild(ta); main.appendChild(c); main.appendChild(b);
-  }
-  document.querySelectorAll("#pRx button").forEach(b=>{
-    b.addEventListener("click", ()=>{ send({t:"react", e:+b.dataset.e}); if (navigator.vibrate) try{ navigator.vibrate(20); }catch(_){} });
-  });
+/* ================= 7 羊 ================= */
+const WOOL=['#ffffff','#f5f1e6','#efe8d8','#3a3633','#f4c6cf','#b8b4ad','#9c6b45'];
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sheepParams(p){
+  const has=w=>p.includes(w);const seed=Math.floor(Math.random()*1e9);const r=mulberry(seed);
+  let wool=Math.floor(r()*3);if(has('黑'))wool=3;if(has('粉'))wool=4;if(has('灰'))wool=5;if(has('棕'))wool=6;
+  let size=0;if(has('胖'))size=1;if(has('瘦'))size=2;if(has('小'))size=3;
+  let mood=-1;if(has('笑'))mood=0;if(has('生氣'))mood=1;if(has('睡'))mood=2;
+  return{seed,wool,size,mood};
 }
+function sheepSVG(q){
+  const seed=(+q.seed)|0,wi=Math.min(6,Math.max(0,(+q.wool)|0)),size=Math.min(3,Math.max(0,(+q.size)|0));let mood=(+q.mood)|0;
+  const r=mulberry(seed),rnd=(a,b)=>a+r()*(b-a);
+  const wool=WOOL[wi],face=wi===3?'#151312':'#3b3430';
+  const sc=[rnd(.85,1.1),1.25,.8,.65][size];const thin=size===2;
+  if(mood<0||mood>3)mood=[0,3,3,2][Math.floor(r()*4)];
+  let blobs='';const pu=Math.floor(rnd(6,11));
+  for(let i=0;i<pu;i++){const a=i/pu*Math.PI*2;blobs+=`<circle cx="${(100+Math.cos(a)*rnd(26,34)*(thin?.8:1.1)).toFixed(1)}" cy="${(100+Math.sin(a)*rnd(16,22)).toFixed(1)}" r="${rnd(14,20).toFixed(1)}" fill="${wool}" stroke="#0002"/>`}
+  const hx=rnd(52,60),hy=rnd(88,100),tilt=rnd(-15,15);
+  let eyes=mood===2?'<path d="M-8 -2 q3 3 6 0 M3 -2 q3 3 6 0" stroke="#fff" stroke-width="1.6" fill="none"/>':'<circle cx="-5" cy="-2" r="2.2" fill="#fff"/><circle cx="5" cy="-2" r="2.2" fill="#fff"/>',mouth='';
+  if(mood===0)mouth='<path d="M-4 7 q4 4 8 0" stroke="#fff" stroke-width="1.5" fill="none"/>';
+  if(mood===1){eyes+='<path d="M-9 -7 l7 3 M9 -7 l-7 3" stroke="#fff" stroke-width="1.6"/>';mouth='<path d="M-4 9 q4 -4 8 0" stroke="#fff" stroke-width="1.5" fill="none"/>'}
+  const legs=[78,92,110,124].map(x=>`<rect x="${(x+rnd(-3,3)).toFixed(1)}" y="112" width="6" height="${rnd(20,28).toFixed(1)}" fill="${face}"/>`).join('');
+  return `<svg viewBox="0 0 200 200"><g transform="translate(100 105) scale(${sc.toFixed(2)}) translate(-100 -105)">${legs}${blobs}<ellipse cx="100" cy="100" rx="34" ry="22" fill="${wool}"/><g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${tilt.toFixed(1)})"><ellipse cx="-10" cy="-8" rx="7" ry="3.5" fill="${face}" transform="rotate(-30 -10 -8)"/><ellipse rx="13" ry="16" fill="${face}"/>${eyes}${mouth}</g></g></svg>`;
+}
+function sheepCard(q,label){const d=document.createElement('div');d.className='sheep';d.innerHTML=sheepSVG(q);
+  const cap=document.createElement('div');cap.className='cap';const b=document.createElement('b');b.textContent=(q.n||'')+' ';cap.append(b,document.createTextNode('「'+String(q.p||'').slice(0,30)+'」'));d.appendChild(cap);return d}
+const myPrompts=[];
+function drawSheep(){
+  const p=($('prompt').value.trim()||'畫一隻羊給我').slice(0,30);const q=sheepParams(p);
+  const box=$('sheeps');box.prepend(sheepCard({...q,p,n:''}));while(box.children.length>8)box.lastChild.remove();
+  if(ONLINE)fb.push(R('sheep'),{...q,p,n:(NICK||'').slice(0,12),t:Date.now()});
+  myPrompts.unshift(p);const same=myPrompts.filter(x=>x===p).length;
+  $('sheepRes').innerHTML=same>=2?`同一句話已經生了 ${same} 次，每隻羊都不一樣。<br>本文假設「同樣的指令就得到同樣的圖」，但今天的 AI 本來就帶隨機性：<b>這些羊，算誰的功勞？</b>`:'再按一次「生成」，用同一句話試試看 →';
+}
+
+/* ================= 8 候選人 ================= */
+const mach=[{n:'🖌️ 一按就畫畫的機器',a:[1,0],why:'畫的內容全寫在程式裡 → 作者是工程師。'},
+  {n:'🌐 Google 翻譯',a:[0,0],why:'工程師不知道你明天要翻哪一句；你只是貼上文字，換誰貼都一樣 → 沒有作者。'},
+  {n:'📷 相機',a:[0,1],why:'角度、時機都是你選的 → 作者是你。'},
+  {n:'🎨 Midjourney',a:[0,0],why:'依本文，今天大部分 AI 生成的圖都落在這格 → 沒有作者、不受保護。'}];
+const VERD=['作者：工程師','作者：使用者','共同作者（少見）','沒有作者'];
+const verdIdx=(a1,a2)=>a1&&a2?2:a1?0:a2?1:3;
+let soloM=null,ansv={},shownM=-1;
+mach.forEach((m,i)=>{const b=document.createElement('button');b.className='btn';b.textContent=m.n;b.onclick=()=>{soloM=i;[...$('machines').children].forEach(x=>x.classList.toggle('sel',x===b));showMach()};$('machines').appendChild(b);
+  const h=document.createElement('button');h.className='btn';h.textContent=m.n;h.onclick=()=>hostSet({mach:i,reveal8:false});$('host8M').appendChild(h)});
+const curM=()=>ONLINE?(typeof STATE.mach==='number'?STATE.mach:null):soloM;
+function showMach(){const mi=curM();if(mi===shownM&&ONLINE){flowRes();return}shownM=mi;ansv={};
+  document.querySelectorAll('.qa .btn').forEach(x=>x.classList.remove('sel'));$('flowRes').innerHTML='';
+  $('mName').innerHTML=mi==null?'<span class="waiting">'+(ONLINE?'等報告人選一台機器…':'← 先選一台機器')+'</span>':esc(mach[mi].n);}
+function ans(b){const mi=curM();if(mi==null){$('flowRes').textContent='還沒有機器喔！';return}
+  ansv[b.dataset.q]=+b.dataset.v;document.querySelectorAll(`.qa .btn[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.toggle('sel',x===b));
+  if(ansv[1]===undefined||ansv[2]===undefined)return;submit('s8',{m:mi,v:verdIdx(ansv[1],ansv[2])});flowRes()}
+function flowRes(){const mi=curM();if(mi==null||ansv[1]===undefined||ansv[2]===undefined)return;
+  const m=mach[mi],mine=verdIdx(ansv[1],ansv[2]);
+  if(ONLINE&&!STATE.reveal8){$('flowRes').innerHTML=`你的判決：<b>${VERD[mine]}</b>　✅ 已送出，等報告人揭曉…`;return}
+  const ok=mine===verdIdx(m.a[0],m.a[1]);
+  $('flowRes').innerHTML=`<span class="stamp ${mine===3?'':'ok'} pop">${VERD[mine]}</span><br><br>${ok?'✅ 跟本文的判斷一致。':'🤔 本文的判斷不一樣：'}${m.why}`;}
+
+/* ================= 9 改 prompt ================= */
+const tweaks=['加上「水彩風」','把背景改成夕陽','--ar 16:9','把貓改成橘貓','加「電影感光線」','--stylize 750','刪掉「可愛」','加「手繪溫暖」','seed 改 42','再生成一次…'];let rev=0;
+function revise(){if(rev>=10)return;$('revN').textContent=++rev;$('revLog').textContent='第 '+rev+' 次：'+tweaks[rev-1]}
+function pickOne(){if(!rev){$('revLog').textContent='至少先改一次吧！';return}submit('s9',rev);
+  $('vPaper').innerHTML=`<span class="stamp pop">不是作者</span><br>改了 ${rev} 次也一樣：選項是工程師事先設計好的，你管不到它怎麼畫。`;
+  $('vBJ').innerHTML=`<span class="stamp ok pop">是作者</span><br>自行構思、${rev} 次調整提示詞與參數、最後挑出一張 → 可視為你的作品。`}
+
+/* ================= 10 法官 ================= */
+const cases=[
+  {loc:'TAIWAN · 經濟部智慧財產局指引',t:'小明打「畫一隻貓」，AI 生出一張圖，他直接拿去當社團海報。',o:['受保護','不受保護'],a:1,why:'只打一句話、圖全是 AI 畫的 → 沒有人有著作權。'},
+  {loc:'TAIWAN · 經濟部智慧財產局指引',t:'小華用 AI 生草圖，再自己重畫、調色、排版，做成一張插畫。',o:['全部受保護','全部不受保護','自己做的部分受保護'],a:2,why:'把 AI 當工具：你做的那些部分，著作權是你的。記得留下創作過程！'},
+  {loc:'CHINA · 北京互聯網法院（2023）',t:'有人自行構思畫面，多次調整提示詞與參數，最後挑出一張圖。別人擅自拿去用。',o:['使用者勝訴','使用者敗訴'],a:0,why:'法院認為這張圖可視為他的作品。和本文的看法剛好相反。'},
+  {loc:'CHINA · 廣州互聯網法院（2024）',t:'某 AI 網站輸入「奧特曼」就生出跟奧特曼高度相似的圖。著作權人告 AI 平台。',o:['平台沒事，是使用者叫它畫的','平台要負侵權責任'],a:1,why:'平台需負侵權責任，判賠 1 萬元人民幣。另外，中國自 2025 年 9 月起 AI 生成內容原則上要標示「AI 生成」。'}];
+let soloCase=0,soloRevealed=false,shownCase=-1;const myJ={};
+cases.forEach((c,i)=>{const h=document.createElement('button');h.className='btn';h.textContent='案 '+(i+1);h.onclick=()=>hostSet({case:i,reveal10:false});$('host10C').appendChild(h)});
+const curCase=()=>ONLINE?(typeof STATE.case==='number'?STATE.case:0):soloCase;
+function caseHTML(c,i){return `<div class="case"><div class="loc">案 ${i+1} / ${cases.length} · ${esc(c.loc)}</div>${esc(c.t)}</div>`}
+function renderCase(){
+  const ci=curCase(),c=cases[ci];
+  if(ci!==shownCase){shownCase=ci;soloRevealed=false;
+    $('judgeBox').innerHTML=caseHTML(c,ci)+`<div class="row" id="jOpts">${c.o.map((o,i)=>`<button class="btn" data-i="${i}" onclick="judge(${i})">${esc(o)}</button>`).join('')}</div><div class="result" id="jRes"></div>`;
+    if(myJ[ci]!=null)[...$('jOpts').children].forEach(b=>b.classList.toggle('sel',+b.dataset.i===myJ[ci]));}
+  const rev=ONLINE?!!STATE.reveal10:soloRevealed,mine=myJ[ci];
+  if(mine==null){$('jRes').innerHTML='';}
+  else if(!rev)$('jRes').innerHTML='✅ 已作答，等報告人揭曉…';
+  else $('jRes').innerHTML=(mine===c.a?'<span class="stamp ok pop">判對了</span>':'<span class="stamp pop">改判</span> 正解：'+esc(c.o[c.a]))+'<br>'+esc(c.why);
+  $('judgeNext').style.display=(!ONLINE&&rev&&ci<cases.length-1)?'inline-block':'none';
+}
+function judge(i){const ci=curCase();if(!ONLINE&&soloRevealed)return;myJ[ci]=i;
+  [...$('jOpts').children].forEach(b=>b.classList.toggle('sel',+b.dataset.i===i));
+  submit('s10_'+ci,i);if(!ONLINE)soloRevealed=true;renderCase()}
+function nextCase(){soloCase++;renderCase()}
+renderCase();
+
+/* ================= 11 背誦 ================= */
+const VERSE=$('verse').textContent;let memTimer=null;
+function startMem(){clearInterval(memTimer);const v=$('verse');v.classList.remove('blur');$('memIn').style.display='none';$('memRes').innerHTML='';$('memText').value='';
+  let t=10;$('memT').textContent=t+' s';
+  memTimer=setInterval(()=>{t--;$('memT').textContent=t+' s';if(t<=0){clearInterval(memTimer);v.classList.add('blur');$('memT').textContent='時間到！';$('memIn').style.display='block';$('memText').focus()}},1000)}
+function lcs(a,b){const n=b.length;const dp=Array(n+1).fill(0);for(let i=1;i<=a.length;i++){let p=0;for(let j=1;j<=n;j++){const t=dp[j];dp[j]=a[i-1]===b[j-1]?p+1:Math.max(dp[j],dp[j-1]);p=t}}return dp[n]}
+function checkMem(){const cl=s=>s.replace(/[\s，。、,.!！?？]/g,'');const a=cl(VERSE),b=cl($('memText').value);
+  if(!b){$('memRes').textContent='先寫一點吧！';return}
+  const pct=Math.round(lcs(a,b)/Math.max(a.length,b.length)*100);submit('s11',pct);
+  $('memRes').innerHTML=(pct>=90?`<span class="stamp pop">${pct}%・複製</span><br>幾乎一字不差！依慕尼黑法院的邏輯：能原封不動吐出來，就代表被「存」起來了，這就是複製。`
+    :pct>=50?`<span class="stamp ink pop">${pct}%・記得大意</span><br>你記住了意象和節奏，但沒有逐字重現。OpenAI 的說法就是這樣：「只是學了規律」。`
+    :`<span class="stamp ok pop">${pct}%・自己寫的</span><br>這幾乎是你的再創作了。`);
+  $('verse').classList.remove('blur')}
+
+/* ================= 主持人：即時統計 ================= */
+function renderLive(){
+  if(!IS_HOST||!ONLINE)return;
+  const i=cur;
+  if(i===0){const v=vals('p0');bars($('lb0'),MAIN_OPTS,countIdx(v,4));setCnt('c0',v.length)}
+  if(i===1){const ri=STATE.role;[...$('host1Roles').children].forEach((b,k)=>b.classList.toggle('sel',k===ri));
+    if(typeof ri!=='number'){$('live1Role').textContent='← 先選一個角色';$('lb1').innerHTML='';$('live1Res').innerHTML='';return}
+    const r=roles[ri];$('live1Role').textContent=r.n+'：'+r.d;
+    const v=vals('s1').filter(x=>x&&x.r===ri);setCnt('c1',v.length);
+    bars($('lb1'),COMBOS,countIdx(v.map(x=>comboIdx(x.c,x.e)),4),STATE.reveal1?{good:comboIdx(r.c,r.e),dim:true}:{});
+    $('live1Res').innerHTML=STATE.reveal1?roleVerdict(r):''}
+  if(i===2){const v=vals('s2').filter(x=>x&&typeof x.t==='number').sort((a,b)=>a.t-b.t);setCnt('c2',v.length);
+    const ol=$('board2');ol.innerHTML='';v.slice(0,6).forEach((x,k)=>{const li=document.createElement('li');li.textContent=['🥇','🥈','🥉','4.','5.','6.'][k]+' '+(x.n||'觀眾');const s=document.createElement('span');s.textContent=x.t+' 秒';li.appendChild(s);ol.appendChild(li)});
+    bars($('lb2'),ZLAB,countIdx(vals('s2p'),4),{good:1})}
+  if(i===3){const v=vals('s3');setCnt('c3',v.length);const c=Array(5).fill(0);v.forEach(a=>(Array.isArray(a)?a:[]).forEach(k=>{if(k>=0&&k<5)c[k]++}));
+    bars($('lb3'),SAR,c);const all=v.filter(a=>Array.isArray(a)&&a.length>=5).length;$('c3').textContent=v.length+' 人作答・'+all+' 人全找到'}
+  if(i===4){const v=vals('s4').map(Number).filter(x=>x>=0&&x<=100);setCnt('c4',v.length);
+    $('avg4').textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'–';
+    const c=Array(5).fill(0);v.forEach(x=>c[Math.min(4,Math.floor(x/20))]++);bars($('lb4'),['0–19%','20–39%','40–59%','60–79%','80–100%'],c)}
+  if(i===5){const v=vals('s5').map(Number).filter(x=>x>=0&&x<=100);setCnt('c5',v.length);
+    const avg=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;$('avg5').value=avg;
+    bars($('lb5'),['覺得作者是助手（<60）','覺得作者是老師（≥60）'],[v.filter(x=>x<60).length,v.filter(x=>x>=60).length]);
+    $('hostM').classList.toggle('on',!!STATE.machine);
+    $('live5Res').innerHTML=(v.length?`平均 <b>${avg}</b>　`:'')+assistText(avg,!!STATE.machine).res}
+  if(i===6){const v=vals('s6');setCnt('c6',v.length);const c=Array(6).fill(0);v.forEach(x=>(x&&Array.isArray(x.sel)?x.sel:[]).forEach(k=>{if(k>=0&&k<6)c[k]++}));
+    bars($('lb6'),acts.map(a=>a[0]),c);const au=v.filter(x=>x&&x.author).length;
+    $('live6Res').innerHTML=`<b>${au}</b> 人成為作者（同時勾了「決定構圖」和「實際掌鏡」）。錢、器材、點子、派人：<b>都不算</b>。`}
+  if(i===7){const w=$('wall7');w.innerHTML='';SHEEP.forEach(q=>w.appendChild(sheepCard(q)));$('c7').textContent=SHEEP.length+' 隻羊（最新 24 隻）'}
+  if(i===8){const mi=STATE.mach;[...$('host8M').children].forEach((b,k)=>b.classList.toggle('sel',k===mi));
+    if(typeof mi!=='number'){$('live8M').textContent='← 先選一台機器';$('lb8').innerHTML='';$('live8Res').innerHTML='';return}
+    const m=mach[mi];$('live8M').textContent=m.n;const v=vals('s8').filter(x=>x&&x.m===mi);setCnt('c8',v.length);
+    const good=verdIdx(m.a[0],m.a[1]);bars($('lb8'),VERD,countIdx(v.map(x=>x.v),4),STATE.reveal8?{good,dim:true}:{});
+    $('live8Res').innerHTML=STATE.reveal8?`<span class="stamp ${good===3?'':'ok'} pop">${VERD[good]}</span><br>${esc(m.why)}`:''}
+  if(i===9){const v=vals('p9');setCnt('c9',v.length);bars($('lb9'),P9_OPTS,countIdx(v,3));
+    const r=vals('s9').map(Number).filter(x=>x>0&&x<=10);$('rev9').textContent=r.length?`大家平均改了 ${(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)} 次 prompt 才挑圖。`:''}
+  if(i===10){const ci=typeof STATE.case==='number'?STATE.case:0,c=cases[ci];[...$('host10C').children].forEach((b,k)=>b.classList.toggle('sel',k===ci));
+    $('live10Case').innerHTML=caseHTML(c,ci);const v=vals('s10_'+ci);setCnt('c10',v.length);
+    bars($('lb10'),c.o,countIdx(v,c.o.length),STATE.reveal10?{good:c.a,dim:true}:{});
+    $('live10Res').innerHTML=STATE.reveal10?'<span class="stamp ok pop">'+esc(c.o[c.a])+'</span><br>'+esc(c.why):''}
+  if(i===11){const v=vals('s11').map(Number).filter(x=>x>=0&&x<=100);setCnt('c11',v.length);
+    $('avg11').textContent=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'–';
+    bars($('lb11'),['≥90%・複製','50–89%・記得大意','<50%・自己寫的'],[v.filter(x=>x>=90).length,v.filter(x=>x>=50&&x<90).length,v.filter(x=>x<50).length])}
+  if(i===12){const a=vals('p0'),b=vals('p12');bars($('lb12a'),MAIN_OPTS,countIdx(a,4));bars($('lb12b'),MAIN_OPTS,countIdx(b,4));setCnt('c12a',a.length);setCnt('c12b',b.length)}
+}
+/* 主持人改了控制 → 觀眾端更新 */
+function applyState(){showRole();assist();showMach();renderCase()}
+
+/* ================= 啟動 ================= */
+(async()=>{
+  go(0,true);
+  ONLINE=await initFB();
+  document.body.classList.add(IS_HOST?'host':(ONLINE?'aud':'solo'));
+  if(!ONLINE){
+    $('modePill').textContent='單機版';
+    if(IS_HOST){document.body.classList.remove('host');document.body.classList.add('solo');
+      $('banner').textContent='⚠ 還沒填 Firebase 設定，主持人模式無法同步，先以單機版顯示。';$('banner').classList.add('on')}
+  }else{
+    $('modePill').textContent=IS_HOST?'主持人':'觀眾';$('modePill').classList.add('live');
+    document.querySelectorAll('.solo-only').forEach(e=>e.style.display='none');
+    if(IS_HOST){drawQR('qrInline',220);$('urlInline').textContent=audienceURL();renderLive()}
+    else if(store.get('nick_'+ROOM,null)===null)$('nameOv').classList.add('on');
+  }
+  applyState();
+})();
 </script>
 </body>
 </html>
